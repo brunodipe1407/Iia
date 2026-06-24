@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIA Part 2 — Resumos Interativos</title>
+<style>
+:root{
+ --bg:#f5f6f8; --panel:#ffffff; --ink:#1d2330; --muted:#5b6473; --line:#e4e7ec;
+ --brand:#1f5fae; --brand2:#2c7be5; --accent:#7b3fe4; --warn:#c0392b; --ok:#1d9d6b;
+ --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+}
+[data-theme="dark"]{
+ --bg:#0f141b; --panel:#161d27; --ink:#e7ecf3; --muted:#9aa6b6; --line:#27303d;
+ --brand:#6aa8ff; --brand2:#4f93f0; --accent:#b18bff; --warn:#ff7a6b; --ok:#46d39a;
+ --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+#progressbar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--brand2),var(--accent));width:0;z-index:60;transition:width .15s}
+header.top{position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;box-shadow:var(--shadow)}
+header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+header.top .sp{flex:1}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.search{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.search input{border:none;background:none;outline:none;color:var(--ink);width:180px}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink);font-size:15px}
+.layout{display:flex;max-width:1180px;margin:0 auto;gap:24px;padding:18px 16px}
+nav.side{width:290px;flex:none;position:sticky;top:64px;align-self:flex-start;max-height:calc(100vh - 80px);overflow:auto}
+nav.side h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:14px 6px 6px}
+nav.side ul{list-style:none;margin:0;padding:0}
+nav.side a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;transition:background .12s}
+nav.side a:hover{background:var(--bg)}
+nav.side a.active{background:color-mix(in srgb,var(--brand) 14%,transparent);font-weight:600}
+.navnum{flex:none;width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.navttl{flex:1;line-height:1.25}
+.navcheck{flex:none;width:16px;text-align:center;color:var(--ok);font-weight:700}
+.extra a{color:var(--muted)}
+main{flex:1;min-width:0}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand2);font-weight:700;margin-bottom:4px}
+.resumo-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.resumo h1{font-size:26px;margin:0 0 2px;line-height:1.2}
+.done-toggle{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin:0 0 10px}
+.card.mapa{border-left:4px solid var(--brand2);background:color-mix(in srgb,var(--brand2) 6%,var(--panel))}
+.card.premissas{border-left:4px solid var(--accent)}
+.tip{font-size:13px;color:var(--muted);margin:0 0 10px}
+details.acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden;box-shadow:var(--shadow)}
+details.acc summary{cursor:pointer;padding:15px 18px;font-size:18px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::before{content:"▸";color:var(--brand2);transition:transform .15s}
+details.acc[open] summary::before{transform:rotate(90deg)}
+details.acc .hint{font-size:12px;font-weight:400;color:var(--muted)}
+details.acc.pegadinhas{border-left:4px solid var(--warn)}
+details.acc.duvida{border-left:4px solid var(--ok)}
+.acc-body{padding:0 18px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.9em}
+.card.recall-hide ol,.card.recall-hide ul{filter:blur(5px);transition:filter .2s}
+.card.recall-hide:hover ol,.card.recall-hide:hover ul{filter:none}
+.recall-list{list-style:none;padding:0;margin:0}
+.recall-list li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+mark.hl{background:#ffe680;color:#000;border-radius:3px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(8,12,20,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:var(--panel);border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.modal-head h3{margin:0;font-size:17px}
+.x{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:18px}
+/* flashcard */
+.flash{perspective:1200px;margin:0 auto 14px;max-width:460px}
+.flash-inner{position:relative;width:100%;min-height:210px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--panel)}
+.flash-front{font-size:20px;font-weight:700}
+.flash-back{transform:rotateY(180deg);font-size:15px;text-align:left;align-items:flex-start;overflow:auto;background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.flash-meta{text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px}
+.flash-nav{display:flex;justify-content:center;gap:10px;margin-top:8px}
+/* quiz */
+.q{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.q .stem{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;color:var(--ink);font-size:14px}
+.opt:hover{border-color:var(--brand2)}
+.opt.correct{background:color-mix(in srgb,var(--ok) 18%,var(--panel));border-color:var(--ok)}
+.opt.wrong{background:color-mix(in srgb,var(--warn) 16%,var(--panel));border-color:var(--warn)}
+.opt.disabled{cursor:default;opacity:.85}
+.expl{font-size:13px;color:var(--muted);margin:6px 2px 0;display:none}
+.expl.show{display:block}
+.score{font-weight:700;font-size:16px;text-align:center;padding:10px;border-radius:10px;background:var(--bg);margin-top:10px}
+.fab-top{position:fixed;right:18px;bottom:18px;z-index:40;background:var(--brand);color:#fff;border:none;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer;box-shadow:var(--shadow);display:none}
+@media(max-width:860px){
+ nav.side{position:fixed;left:0;top:0;bottom:0;width:280px;background:var(--panel);z-index:70;transform:translateX(-100%);transition:transform .2s;padding:64px 12px 12px;border-right:1px solid var(--line);max-height:none}
+ nav.side.open{transform:none}
+ .menu-btn{display:block}
+ .search input{width:110px}
+ .layout{padding:14px 12px}
+}
+</style>
+</head>
+<body>
+<div id="progressbar"></div>
+<header class="top">
+  <button class="menu-btn" onclick="document.querySelector('nav.side').classList.toggle('open')">☰</button>
+  <h1>📘 CIA Part 2 — Resumos Interativos</h1>
+  <span class="sp"></span>
+  <div class="search"><span>🔎</span><input id="search" placeholder="Buscar no resumo atual…"></div>
+  <button class="iconbtn" id="themebtn" title="Alternar tema">🌙</button>
+</header>
+
+<div class="layout">
+ <nav class="side">
+   <h3>Resumos</h3>
+   <ul>
+   <li><a href="#" class="navlink" data-r="1"><span class="navnum">1</span> <span class="navttl">Resumo 01 — IPPF, Charter, Independência e Objetividade</span> <span class="navcheck" data-r="1"></span></a></li>
+<li><a href="#" class="navlink" data-r="2"><span class="navnum">2</span> <span class="navttl">Resumo 02 — QAIP, Plano Baseado em Risco, Recursos e Reporte</span> <span class="navcheck" data-r="2"></span></a></li>
+<li><a href="#" class="navlink" data-r="3"><span class="navnum">3</span> <span class="navttl">Resumo 03 — Avaliação de Risco e ERM (COSO ERM)</span> <span class="navcheck" data-r="3"></span></a></li>
+<li><a href="#" class="navlink" data-r="4"><span class="navnum">4</span> <span class="navttl">Resumo 04 — Planejamento do Engagement</span> <span class="navcheck" data-r="4"></span></a></li>
+<li><a href="#" class="navlink" data-r="5"><span class="navnum">5</span> <span class="navttl">Resumo 05 — Controles Internos (COSO) + Fraude</span> <span class="navcheck" data-r="5"></span></a></li>
+<li><a href="#" class="navlink" data-r="6"><span class="navnum">6</span> <span class="navttl">Resumo 06 — Performing: Evidência, Papéis de Trabalho e Supervisão</span> <span class="navcheck" data-r="6"></span></a></li>
+<li><a href="#" class="navlink" data-r="7"><span class="navnum">7</span> <span class="navttl">Resumo 07 — Amostragem, Estatística e Procedimentos Analíticos / Data Analytics</span> <span class="navcheck" data-r="7"></span></a></li>
+<li><a href="#" class="navlink" data-r="8"><span class="navnum">8</span> <span class="navttl">Resumo 08 — Auditoria de TI / Sistemas de Informação</span> <span class="navcheck" data-r="8"></span></a></li>
+<li><a href="#" class="navlink" data-r="9"><span class="navnum">9</span> <span class="navttl">Resumo 09 — Comunicação de Resultados</span> <span class="navcheck" data-r="9"></span></a></li>
+<li><a href="#" class="navlink" data-r="10"><span class="navnum">10</span> <span class="navttl">Resumo 10 — Follow-up, Monitoramento, Governança/Ética + Revisão Geral</span> <span class="navcheck" data-r="10"></span></a></li>
+   </ul>
+   <h3>Progresso</h3>
+   <div style="padding:0 8px"><div id="overall" style="font-size:13px;color:var(--muted)"></div>
+   <div style="height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:6px"><div id="overallbar" style="height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--accent))"></div></div>
+   <button class="iconbtn" style="margin-top:10px;width:100%" onclick="resetAll()">↺ Limpar progresso</button>
+   </div>
+ </nav>
+ <main>
+   <section class="resumo" id="resumo-1" data-num="1" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 1 · Sessão 1 · Domínio I (Managing the IAA)</div>
+      <h1>Resumo 01 — IPPF, Charter, Independência e Objetividade</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="1"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(1)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(1)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>IPPF = a "constituição" da auditoria interna → dela vem o <strong>Charter</strong> (mandato) → que garante <strong>Independência</strong> (organizacional, do CAE) e <strong>Objetividade</strong> (atitude individual do auditor). Tudo que ameaça esses dois é cobrado.</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>Definição de auditoria interna:</strong> atividade <strong>independente e objetiva</strong> de <em>assurance</em> e <em>consulting</em> desenhada para <strong>agregar valor e melhorar as operações</strong>, ajudando a organização a atingir objetivos via abordagem <strong>sistemática e disciplinada</strong> para avaliar e melhorar <strong>governança, gestão de risco e controle</strong>.</li>
+<li><strong>IPPF — orientação mandatória:</strong> Mission, Core Principles, <strong>Definition</strong>, <strong>Code of Ethics</strong>, <strong>Standards</strong>. (Implementation Guides e Supplemental Guidance são <em>recomendados</em>, não mandatórios.)</li>
+<li><strong>Code of Ethics — 4 princípios:</strong> <strong>Integridade, Objetividade, Confidencialidade, Competência</strong>.</li>
+<li><strong>Independência = organizacional</strong> (a IAA como função). <strong>Objetividade = individual</strong> (estado mental imparcial do auditor). Não confunda.</li>
+<li><strong>Reporte do CAE:</strong> <strong>funcional ao board</strong> (aprova charter, plano, orçamento, nomeação/remoção do CAE) e <strong>administrativo à alta gestão</strong>. (Standard 1110)</li>
+<li><strong>Charter</strong> define <strong>propósito, autoridade e responsabilidade</strong> da IAA; é <strong>aprovado pelo board</strong>; deve referenciar a natureza obrigatória de Definition, Code of Ethics e Standards.</li>
+<li><strong>Impairment</strong> (prejuízo à independência/objetividade) real OU aparente deve ser <strong>divulgado às partes apropriadas</strong>. (1130)</li>
+<li><strong>Regra dos 12 meses:</strong> auditor não deve dar <em>assurance</em> sobre operação pela qual foi responsável no último ano (1130.A1). Para <em>consulting</em>, pode atuar mesmo com conflito prévio, <strong>desde que divulgado</strong> ao cliente (1130.C1–C2).</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Standards (estrutura):</strong>
+- <strong>Attribute Standards (série 1000):</strong> atributos da IAA e dos auditores — propósito/autoridade/responsabilidade (1000), independência/objetividade (1100), proficiência/zelo profissional (1200), QAIP (1300).
+- <strong>Performance Standards (série 2000):</strong> gestão da IAA (2000), planejamento (2200), execução (2300), comunicação (2400), monitoramento (2500), aceitação de risco (2600).
+- Sufixo <strong>.A</strong> = engagement de <em>assurance</em>; sufixo <strong>.C</strong> = <em>consulting</em>.</p>
+<p><strong>Independência organizacional (1110):</strong>
+- O CAE deve ter <strong>acesso direto e irrestrito ao board</strong>.
+- O board confirma a independência organizacional <strong>ao menos anualmente</strong>.
+- Interferência em escopo, execução ou comunicação de resultados = impairment → reportar ao board.</p>
+<p><strong>Objetividade individual (1120):</strong> atitude imparcial; evitar conflitos de interesse. Rodízio de auditores e supervisão ajudam a preservá-la.</p>
+<p><strong>Proficiência e zelo profissional (1200):</strong>
+- <strong>1210 Proficiência:</strong> conhecimento, habilidades e competências coletivas. Se faltam, o CAE busca apoio externo. <strong>1210.A2:</strong> proficiência para reconhecer indicadores de fraude (mas não precisa ser especialista forense). <strong>1210.A3:</strong> conhecimento de riscos/controles de TI.
+- <strong>1220 Zelo profissional devido:</strong> cuidado de um auditor "razoavelmente prudente e competente" — <strong>não</strong> infalibilidade/garantia absoluta. Considerar extensão do trabalho, complexidade, custo x benefício, materialidade.
+- <strong>1230:</strong> desenvolvimento profissional contínuo (CPE).</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>"Independência" ≠ "objetividade".</strong> Questão pode trocar os termos. Independência é da função (estrutura/reporte); objetividade é mental/individual.</li>
+<li><strong>Zelo profissional ≠ garantia absoluta.</strong> O auditor não garante que nada passou; exerce cuidado razoável.</li>
+<li><strong>Implementation Guides NÃO são mandatórios.</strong> Só Definition, Code of Ethics e Standards obrigam.</li>
+<li><strong>CAE removido/nomeado pela gestão?</strong> Errado — é o <strong>board</strong> que aprova (independência).</li>
+<li><strong>Auditar área que você gerenciou há 6 meses (assurance)?</strong> Impairment — viola a regra dos 12 meses.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Escolha a alternativa que <strong>protege a independência organizacional (reporte ao board) e a objetividade individual (sem conflito, com divulgação)</strong>. Se uma opção dá à gerência operacional controle sobre a auditoria, ela está errada.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>Definição de AI · 4 princípios do Code of Ethics · reporte funcional vs administrativo · regra dos 12 meses · proficiência 1210.A2/A3 · zelo ≠ garantia.</p></div>
+  <script type="application/json" class="flashdata" data-r="1">[{"f": "Definição de auditoria interna", "b": "<p>atividade <strong>independente e objetiva</strong> de <em>assurance</em> e <em>consulting</em> desenhada para <strong>agregar valor e melhorar as operações</strong>, ajudando a organização a atingir objetivos via abordagem <strong>sistemática e disciplinada</strong> para avaliar e melhorar <strong>governança, gestão de risco e controle</strong>.</p>"}, {"f": "IPPF — orientação mandatória", "b": "<p>Mission, Core Principles, <strong>Definition</strong>, <strong>Code of Ethics</strong>, <strong>Standards</strong>. (Implementation Guides e Supplemental Guidance são <em>recomendados</em>, não mandatórios.)</p>"}, {"f": "Code of Ethics — 4 princípios", "b": "<p><strong>Integridade, Objetividade, Confidencialidade, Competência</strong>.</p>"}, {"f": "Independência = organizacional", "b": "<p>(a IAA como função). <strong>Objetividade = individual</strong> (estado mental imparcial do auditor). Não confunda.</p>"}, {"f": "Reporte do CAE", "b": "<p><strong>funcional ao board</strong> (aprova charter, plano, orçamento, nomeação/remoção do CAE) e <strong>administrativo à alta gestão</strong>. (Standard 1110)</p>"}, {"f": "Charter", "b": "<p>define <strong>propósito, autoridade e responsabilidade</strong> da IAA; é <strong>aprovado pelo board</strong>; deve referenciar a natureza obrigatória de Definition, Code of Ethics e Standards.</p>"}, {"f": "Impairment", "b": "<p>(prejuízo à independência/objetividade) real OU aparente deve ser <strong>divulgado às partes apropriadas</strong>. (1130)</p>"}, {"f": "Regra dos 12 meses", "b": "<p>auditor não deve dar <em>assurance</em> sobre operação pela qual foi responsável no último ano (1130.A1). Para <em>consulting</em>, pode atuar mesmo com conflito prévio, <strong>desde que divulgado</strong> ao cliente (1130.C1–C2).</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="1">[["O CAE (chief audit executive) reporta funcionalmente a quem?", ["Ao board (conselho/comitê de auditoria)", "À alta gestão (CEO/CFO)", "Ao controller", "Ao auditor externo"], 0, "Reporte FUNCIONAL é ao board (aprova charter, plano, orçamento, nomeação/remoção do CAE). O administrativo é à alta gestão."], ["A 'regra dos 12 meses' (1130.A1) impede o auditor de:", ["Dar assurance sobre operação que ele geriu no último ano", "Fazer qualquer consulting", "Auditar a área de TI", "Treinar funcionários"], 0, "Não se deve prover assurance sobre operação pela qual o auditor foi responsável nos 12 meses anteriores (preserva objetividade)."], ["Qual elemento do IPPF NÃO é mandatório?", ["Implementation Guides", "Code of Ethics", "Standards", "Definition of Internal Auditing"], 0, "Mandatórios: Mission, Core Principles, Definition, Code of Ethics e Standards. Implementation Guides são recomendados."], ["'Independência' na auditoria interna refere-se a:", ["À função/organização (estrutura e linha de reporte)", "Ao estado mental do auditor individual", "À competência técnica", "À confidencialidade dos dados"], 0, "Independência = organizacional (a função). Objetividade = individual (atitude imparcial do auditor)."], ["Os 4 princípios do Code of Ethics do IIA são:", ["Integridade, Objetividade, Confidencialidade e Competência", "Independência, Risco, Controle e Ética", "Precisão, Clareza, Concisão e Tempestividade", "Planejar, Executar, Comunicar e Monitorar"], 0, "Integridade, Objetividade, Confidencialidade e Competência."]]</script>
+</section>
+<section class="resumo" id="resumo-2" data-num="2" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 2 · Sessão 2 · Domínio I (Managing the IAA)</div>
+      <h1>Resumo 02 — QAIP, Plano Baseado em Risco, Recursos e Reporte</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="2"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(2)">🃏 Flashcards (7)</button>
+    <button class="btn" onclick="openQuiz(2)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>O CAE <strong>gerencia eficazmente</strong> a IAA (2000): plano <strong>baseado em risco</strong> → recursos adequados → políticas/procedimentos → coordenação com outros provedores → reporte ao board → <strong>QAIP</strong> (mede se a IAA conforma com as Standards).</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>Plano de auditoria é baseado em risco</strong> (2010), documentado, <strong>alinhado às metas da organização</strong> e <strong>aprovado pelo board</strong>; revisado e ajustado conforme mudanças.</li>
+<li><strong>CAE deve considerar o input da alta gestão e do board</strong> ao montar o plano, mas a <strong>priorização final é por risco</strong>, não por pedido.</li>
+<li><strong>Recursos (2030):</strong> o CAE garante recursos <strong>apropriados, suficientes e efetivamente alocados</strong>. Se insuficientes, <strong>comunica ao board</strong> o impacto (risk acceptance de recurso).</li>
+<li><strong>QAIP (1300):</strong> avaliações <strong>internas</strong> (contínuas + autoavaliações periódicas) <strong>+ externas a cada 5 anos</strong> por avaliador qualificado e independente.</li>
+<li>Só pode afirmar <strong>"conforms with the International Standards"</strong> se o QAIP <strong>suportar</strong> essa afirmação. Não-conformidade que afete o escopo/operação geral → divulgar à alta gestão e board (2431).</li>
+<li><strong>Coordenação (2050):</strong> CAE compartilha informação e coordena com <strong>auditores externos e outros provedores internos/externos de assurance</strong> para minimizar duplicação e cobrir riscos ("combined/reliance").</li>
+<li><strong>Reporte periódico ao board (2060):</strong> propósito, autoridade, responsabilidade, desempenho do plano, <strong>conformance com Code of Ethics e Standards</strong>, e exposições de risco significativas.</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Gestão da IAA (2000):</strong> a IAA é eficaz quando atinge o propósito do charter, conforma com as Standards e é eficiente.</p>
+<p><strong>Planejamento baseado em risco (2010):</strong>
+- Usar a <strong>avaliação de risco da organização</strong> (e o universo de auditoria); documentar a metodologia.
+- Considerar maturidade da gestão de risco; se não existe framework de risco, o CAE usa <strong>julgamento próprio</strong> após consultar gestão/board.
+- <strong>2010.A2:</strong> identificar expectativas de assurance de gestão/board. <strong>2010.C1:</strong> considerar aceitar engagement de consulting conforme potencial de melhorar risco/agregar valor.</p>
+<p><strong>Políticas e procedimentos (2040):</strong> formalidade proporcional ao tamanho/estrutura da IAA.</p>
+<p><strong>Quality Assurance and Improvement Program — QAIP (1300):</strong>
+| Tipo | Frequência | Quem |
+|---|---|---|
+| Monitoramento contínuo | Permanente | supervisão, métricas, feedback |
+| Autoavaliação interna periódica | Periódica | a própria IAA |
+| <strong>Avaliação externa</strong> | <strong>≥ 1x a cada 5 anos</strong> | avaliador/equipe <strong>qualificado e independente</strong> de fora |
+- Externa pode ser <strong>avaliação completa</strong> OU <strong>autoavaliação com validação independente externa (SAIV)</strong>.
+- Resultados do QAIP são comunicados à alta gestão e ao board.</p>
+<p><strong>Governança da função:</strong> o board (ou comitê de auditoria) é o "dono" da relação de independência; o CAE é a ponte.</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Avaliação externa: "a cada 5 anos", não 3, não 10.</strong> Cobrado quase literalmente.</li>
+<li><strong>"Conforms with the Standards" exige QAIP.</strong> Sem QAIP que suporte, não pode afirmar conformidade.</li>
+<li><strong>Recursos insuficientes:</strong> o CAE <strong>não</strong> simplesmente reduz o escopo em silêncio — <strong>comunica ao board</strong> o risco da limitação.</li>
+<li><strong>Plano por pedido da gestão?</strong> Não. Input sim; mas prioridade é <strong>risco</strong>.</li>
+<li><strong>Coordenação com auditoria externa</strong> existe para <strong>reduzir duplicação e custo</strong>, não para terceirizar a responsabilidade da IAA.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Em decisões de <strong>gestão da função</strong>, vence a opção <strong>baseada em risco</strong> e que <strong>mantém o board informado</strong>. "Comunicar ao board o impacto" quase sempre supera "decidir sozinho e seguir".</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>Plano baseado em risco aprovado pelo board · QAIP interno + externo a cada 5 anos · afirmar conformidade exige QAIP · recurso insuficiente → comunica board · coordenação 2050 · reporte 2060.</p></div>
+  <script type="application/json" class="flashdata" data-r="2">[{"f": "Plano de auditoria é baseado em risco", "b": "<p>(2010), documentado, <strong>alinhado às metas da organização</strong> e <strong>aprovado pelo board</strong>; revisado e ajustado conforme mudanças.</p>"}, {"f": "CAE deve considerar o input da alta gestão e do board", "b": "<p>ao montar o plano, mas a <strong>priorização final é por risco</strong>, não por pedido.</p>"}, {"f": "Recursos (2030)", "b": "<p>o CAE garante recursos <strong>apropriados, suficientes e efetivamente alocados</strong>. Se insuficientes, <strong>comunica ao board</strong> o impacto (risk acceptance de recurso).</p>"}, {"f": "QAIP (1300)", "b": "<p>avaliações <strong>internas</strong> (contínuas + autoavaliações periódicas) <strong>+ externas a cada 5 anos</strong> por avaliador qualificado e independente.</p>"}, {"f": "Só pode afirmar \"conforms with the International Standards\" se o QAIP…", "b": "<p>Só pode afirmar \"conforms with the International Standards\" se o QAIP suportar essa afirmação. Não-conformidade que afete o escopo/operação geral → divulgar à alta gestão e board (2431).</p>"}, {"f": "Coordenação (2050)", "b": "<p>CAE compartilha informação e coordena com <strong>auditores externos e outros provedores internos/externos de assurance</strong> para minimizar duplicação e cobrir riscos (\"combined/reliance\").</p>"}, {"f": "Reporte periódico ao board (2060)", "b": "<p>propósito, autoridade, responsabilidade, desempenho do plano, <strong>conformance com Code of Ethics e Standards</strong>, e exposições de risco significativas.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="2">[["Com que frequência mínima deve ocorrer a avaliação EXTERNA do QAIP?", ["A cada 5 anos", "Anualmente", "A cada 3 anos", "A cada 10 anos"], 0, "Avaliação externa por avaliador qualificado e independente ao menos uma vez a cada 5 anos (1312)."], ["Para afirmar que a IAA 'conforms with the Standards', é necessário:", ["Que o QAIP suporte essa afirmação", "Aprovação do auditor externo", "Apenas a opinião do CAE", "Certificação CIA de toda a equipe"], 0, "A afirmação de conformidade só é possível se os resultados do QAIP a suportarem (2430)."], ["Se os recursos da auditoria são insuficientes para o plano, o CAE deve:", ["Comunicar ao board o impacto da limitação", "Reduzir o escopo silenciosamente", "Terceirizar tudo sem avisar", "Ignorar e seguir o plano"], 0, "O CAE comunica ao board o impacto (2030) — é uma forma de risk acceptance de recurso."], ["O plano de auditoria interna é construído primariamente com base em:", ["Avaliação de risco", "Ordem alfabética das áreas", "Pedidos da gerência operacional", "Tempo desde a última auditoria"], 0, "Plano baseado em risco (2010), considerando input de gestão/board mas priorizando por risco."], ["Quem aprova o plano de auditoria, o charter e o orçamento da IAA?", ["O board", "O CEO sozinho", "O auditor externo", "O gerente de cada área"], 0, "Faz parte do reporte funcional ao board."]]</script>
+</section>
+<section class="resumo" id="resumo-3" data-num="3" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 3 · Sessão 3 · Domínios I/II</div>
+      <h1>Resumo 03 — Avaliação de Risco e ERM (COSO ERM)</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="3"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(3)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(3)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Risco = incerteza que afeta objetivos. <strong>Inerente</strong> (sem controle) → aplica <strong>resposta/controle</strong> → sobra o <strong>residual</strong>. A organização define <strong>apetite</strong> e <strong>tolerância</strong>; a auditoria avalia se a gestão de risco é eficaz e usa o risco para <strong>priorizar</strong> o que auditar.</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>Risco inerente</strong> = exposição <strong>antes</strong> de qualquer controle. <strong>Risco residual</strong> = exposição <strong>após</strong> os controles/respostas. (Pergunta clássica de definição.)</li>
+<li><strong>Risk appetite</strong> = quantidade de risco que a organização <strong>está disposta a aceitar</strong> na busca de valor (nível estratégico). <strong>Risk tolerance</strong> = variação aceitável em torno de um objetivo específico (nível operacional/mensurável).</li>
+<li><strong>4 respostas ao risco (clássicas):</strong> <strong>Evitar, Reduzir/Mitigar, Compartilhar/Transferir, Aceitar.</strong> (COSO ERM 2017 usa: Accept, Avoid, Pursue, Reduce, Share.)</li>
+<li><strong>Mapa de risco:</strong> eixos <strong>probabilidade (likelihood) × impacto</strong>. Prioriza-se alto×alto.</li>
+<li><strong>Responsabilidades:</strong> gestão <strong>possui e gerencia</strong> o risco; auditoria interna <strong>avalia e dá assurance</strong> sobre o processo de gestão de risco — <strong>não é dona do risco</strong>.</li>
+<li><strong>Três Linhas (IIA 2020):</strong> 1ª linha = gestão operacional (dona do risco/controle); 2ª linha = funções de risco/compliance (supervisão); 3ª linha = <strong>auditoria interna (assurance independente)</strong> reportando ao órgão de governança.</li>
+<li><strong>COSO ERM 2017 — 5 componentes:</strong> Governança &amp; Cultura; Estratégia &amp; Definição de Objetivos; Desempenho; Revisão &amp; Revisão; Informação, Comunicação &amp; Reporte. (20 princípios.)</li>
+<li><strong>Avaliação de risco do engagement (2210.A1):</strong> o auditor <strong>deve</strong> avaliar os riscos relevantes da área <strong>ao planejar cada trabalho</strong>; os objetivos refletem os resultados dessa avaliação.</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Fórmula mental:</strong> Risco Inerente − efeito dos Controles = Risco Residual. O auditor foca onde o <strong>residual</strong> ainda é alto vs. o apetite.</p>
+<p><strong>Papel da AI na gestão de risco (2120):</strong>
+- Avaliar a <strong>eficácia</strong> e contribuir para a <strong>melhoria</strong> dos processos de gestão de risco.
+- Determinar se: objetivos alinham com a missão; riscos significativos são identificados e avaliados; respostas são apropriadas ao apetite; informação de risco é capturada e comunicada tempestivamente.
+- <strong>2120.A1:</strong> avaliar exposições em governança, operações e sistemas (confiabilidade da informação, eficiência, salvaguarda de ativos, compliance, fraude).</p>
+<p><strong>Maturidade da gestão de risco:</strong> se madura, a AI <strong>usa</strong> a avaliação da gestão; se imatura/inexistente, a AI <strong>facilita/ajuda</strong> mas deve cuidar para <strong>não assumir a propriedade do risco</strong> (impairment de objetividade).</p>
+<p><strong>ERM vs Controle interno:</strong> ERM é mais amplo (estratégia, apetite, portfólio de riscos); controle interno é um meio de responder a riscos. COSO ERM 2017 <strong>integra com estratégia e desempenho</strong>.</p>
+<p><strong>Key Risk Indicators (KRIs):</strong> métricas que sinalizam aumento de exposição — usadas em monitoramento contínuo.</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Inerente vs residual</strong> — troca de definições é a pegadinha nº 1.</li>
+<li><strong>Apetite (estratégico, qualitativo amplo) vs tolerância (operacional, mensurável)</strong> — não inverta.</li>
+<li><strong>AI facilitando ERM:</strong> pode ajudar, mas <strong>não pode ser dona</strong> das decisões de risco nem gerenciar riscos — senão perde objetividade.</li>
+<li><strong>"Eliminar todo o risco"</strong> nunca é resposta certa — sempre há residual; busca-se alinhar ao apetite.</li>
+<li><strong>Avaliação de risco do engagement é obrigatória</strong> (2210.A1) — pular essa etapa é erro.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Priorize sempre pela <strong>maior exposição de risco residual</strong> vs. apetite. E lembre: a auditoria <strong>avalia</strong> a gestão de risco; <strong>quem decide aceitar/tratar é a gestão</strong>. Opção que faz a AI "assumir/gerenciar" risco → quase sempre errada.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>Inerente vs residual · apetite vs tolerância · 4–5 respostas ao risco · likelihood×impacto · Três Linhas · 5 componentes COSO ERM · 2210.A1.</p></div>
+  <script type="application/json" class="flashdata" data-r="3">[{"f": "Risco inerente", "b": "<p>= exposição <strong>antes</strong> de qualquer controle. <strong>Risco residual</strong> = exposição <strong>após</strong> os controles/respostas. (Pergunta clássica de definição.)</p>"}, {"f": "Risk appetite", "b": "<p>= quantidade de risco que a organização <strong>está disposta a aceitar</strong> na busca de valor (nível estratégico). <strong>Risk tolerance</strong> = variação aceitável em torno de um objetivo específico (nível operacional/mensurável).</p>"}, {"f": "4 respostas ao risco (clássicas)", "b": "<p><strong>Evitar, Reduzir/Mitigar, Compartilhar/Transferir, Aceitar.</strong> (COSO ERM 2017 usa: Accept, Avoid, Pursue, Reduce, Share.)</p>"}, {"f": "Mapa de risco", "b": "<p>eixos <strong>probabilidade (likelihood) × impacto</strong>. Prioriza-se alto×alto.</p>"}, {"f": "Responsabilidades", "b": "<p>gestão <strong>possui e gerencia</strong> o risco; auditoria interna <strong>avalia e dá assurance</strong> sobre o processo de gestão de risco — <strong>não é dona do risco</strong>.</p>"}, {"f": "Três Linhas (IIA 2020)", "b": "<p>1ª linha = gestão operacional (dona do risco/controle); 2ª linha = funções de risco/compliance (supervisão); 3ª linha = <strong>auditoria interna (assurance independente)</strong> reportando ao órgão de governança.</p>"}, {"f": "COSO ERM 2017 — 5 componentes", "b": "<p>Governança &amp; Cultura; Estratégia &amp; Definição de Objetivos; Desempenho; Revisão &amp; Revisão; Informação, Comunicação &amp; Reporte. (20 princípios.)</p>"}, {"f": "Avaliação de risco do engagement (2210.A1)", "b": "<p>o auditor <strong>deve</strong> avaliar os riscos relevantes da área <strong>ao planejar cada trabalho</strong>; os objetivos refletem os resultados dessa avaliação.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="3">[["Risco residual é a exposição:", ["Após a aplicação dos controles/respostas", "Antes de qualquer controle", "Que nunca pode ser medida", "Igual ao risco inerente"], 0, "Residual = o que sobra após controles. Inerente = antes de qualquer controle."], ["'Risk appetite' (apetite de risco) é melhor descrito como:", ["O nível de risco que a organização aceita na busca de valor", "A variação tolerável de um objetivo específico", "O risco após controles", "Um indicador de fraude"], 0, "Apetite = estratégico/amplo. Tolerância = variação aceitável em torno de um objetivo específico."], ["Quem é o 'dono' do risco e responsável por geri-lo?", ["A gestão", "A auditoria interna", "O board", "O auditor externo"], 0, "A gestão possui e gerencia o risco; a AI avalia e dá assurance — não é dona do risco."], ["No modelo das Três Linhas, a auditoria interna é a:", ["3ª linha (assurance independente)", "1ª linha (gestão operacional)", "2ª linha (compliance/risco)", "Fora do modelo"], 0, "1ª = gestão operacional; 2ª = funções de risco/compliance; 3ª = auditoria interna."], ["A avaliação de risco do engagement (2210.A1) é:", ["Obrigatória ao planejar cada trabalho", "Opcional se a área é pequena", "Feita só pelo board", "Substituída pelo work program"], 0, "O auditor DEVE avaliar os riscos relevantes ao planejar cada engagement; os objetivos derivam disso."]]</script>
+</section>
+<section class="resumo" id="resumo-4" data-num="4" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 4 · Sessão 4 · Domínio II (Planning the Engagement)</div>
+      <h1>Resumo 04 — Planejamento do Engagement</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="4"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(4)">🃏 Flashcards (7)</button>
+    <button class="btn" onclick="openQuiz(4)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Para CADA trabalho: definir <strong>objetivos</strong> → <strong>escopo</strong> → <strong>levantamento preliminar (preliminary survey)</strong> → <strong>avaliação de risco do engagement</strong> → <strong>alocação de recursos</strong> → <strong>work program</strong> (programa de trabalho aprovado antes de iniciar).</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>Objetivos do engagement (2210):</strong> devem refletir os resultados da <strong>avaliação de risco</strong> da atividade auditada. São o "o quê queremos concluir".</li>
+<li><strong>Escopo (2220):</strong> suficiente para atingir os objetivos; inclui sistemas, registros, pessoal e bens <strong>relevantes</strong> — inclusive sob controle de terceiros. Limitação de escopo deve ser discutida com o cliente.</li>
+<li><strong>Preliminary survey / levantamento preliminar:</strong> etapa de <strong>entendimento</strong> (entrevistas, walkthroughs, revisão de documentos, analytics) para conhecer a área <strong>antes</strong> de definir testes detalhados.</li>
+<li><strong>Recursos do engagement (2230):</strong> apropriados e suficientes — baseados em <strong>natureza/complexidade</strong>, <strong>restrições de tempo</strong> e <strong>recursos disponíveis</strong>. (Preferência pessoal do auditor <strong>não</strong> é critério.)</li>
+<li><strong>Work program (2240):</strong> <strong>documenta os procedimentos</strong> para identificar, analisar, avaliar e registrar informações; deve ser <strong>aprovado antes da implementação</strong>; ajustes precisam de aprovação.</li>
+<li><strong>Engagement objectives + risk de fraude:</strong> <strong>2210.A2</strong> — o auditor considera a <strong>probabilidade de erros, fraude e não-conformidade</strong> significativos ao definir objetivos.</li>
+<li><strong>Critérios adequados (2210.A3):</strong> o auditor confirma com a gestão os <strong>critérios</strong> para avaliar controles; se inadequados, trabalha com a gestão/board para desenvolvê-los.</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Sequência do planejamento (memorize a ordem):</strong>
+1. <strong>Entender o negócio/área</strong> (objetivos da área, riscos, controles-chave).
+2. <strong>Avaliar riscos</strong> do engagement (2210.A1).
+3. <strong>Definir objetivos do engagement</strong> a partir dos riscos.
+4. <strong>Determinar escopo</strong> suficiente para os objetivos.
+5. <strong>Alocar recursos</strong> (perfil/competência da equipe x complexidade).
+6. <strong>Elaborar o work program</strong> e <strong>aprovar</strong> antes de executar.</p>
+<p><strong>Preliminary survey — para que serve:</strong>
+- Familiarizar a equipe com atividades, riscos e controles.
+- Identificar áreas de ênfase.
+- Obter sugestões/cooperação dos auditados.
+- Determinar se prosseguir; evitar trabalho de campo desnecessário.</p>
+<p><strong>Critérios — Condition vs Criteria:</strong> o auditor compara a <strong>condição</strong> (o que é) com o <strong>critério</strong> (o que deveria ser). Critério pode vir de leis, políticas, frameworks, benchmarks. Sem critério não há achado.</p>
+<p><strong>Staffing (2230):</strong> considerar número e experiência da equipe, conhecimento/habilidades necessárias, necessidade de treinamento e uso de recursos externos. <strong>Não</strong> considerar preferência pessoal nem conveniência.</p>
+<p><strong>Consulting (2201.C1):</strong> estabelecer com o cliente entendimento sobre objetivos, escopo, responsabilidades e expectativas; documentar (formalidade conforme natureza).</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Objetivo ≠ procedimento ≠ escopo.</strong> Objetivo = o que concluir; procedimento = como testar; escopo = limites/abrangência. Questões casam objetivo↔procedimento (ex.: Q3 do banco).</li>
+<li><strong>Work program aprovado ANTES de executar</strong> — começar campo sem programa aprovado é erro.</li>
+<li><strong>Recursos por preferência do auditor</strong> = distrator. Critério é risco/complexidade/tempo.</li>
+<li><strong>Pular o preliminary survey</strong> e ir direto ao teste detalhado = erro de sequência.</li>
+<li><strong>Sem critério não há achado</strong> — toda conclusão precisa de uma régua (criteria).</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Se a pergunta é "qual o próximo passo no planejamento?", siga a <strong>ordem</strong>: entender → avaliar risco → objetivos → escopo → recursos → work program. A opção que respeita a sequência e <strong>deriva os objetivos do risco</strong> vence.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>Ordem do planejamento · objetivo vs escopo vs procedimento · preliminary survey · 2210.A1/A2/A3 · work program aprovado antes · critério (criteria) é obrigatório.</p></div>
+  <script type="application/json" class="flashdata" data-r="4">[{"f": "Objetivos do engagement (2210)", "b": "<p>devem refletir os resultados da <strong>avaliação de risco</strong> da atividade auditada. São o \"o quê queremos concluir\".</p>"}, {"f": "Escopo (2220)", "b": "<p>suficiente para atingir os objetivos; inclui sistemas, registros, pessoal e bens <strong>relevantes</strong> — inclusive sob controle de terceiros. Limitação de escopo deve ser discutida com o cliente.</p>"}, {"f": "Preliminary survey / levantamento preliminar", "b": "<p>etapa de <strong>entendimento</strong> (entrevistas, walkthroughs, revisão de documentos, analytics) para conhecer a área <strong>antes</strong> de definir testes detalhados.</p>"}, {"f": "Recursos do engagement (2230)", "b": "<p>apropriados e suficientes — baseados em <strong>natureza/complexidade</strong>, <strong>restrições de tempo</strong> e <strong>recursos disponíveis</strong>. (Preferência pessoal do auditor <strong>não</strong> é critério.)</p>"}, {"f": "Work program (2240)", "b": "<p><strong>documenta os procedimentos</strong> para identificar, analisar, avaliar e registrar informações; deve ser <strong>aprovado antes da implementação</strong>; ajustes precisam de aprovação.</p>"}, {"f": "Engagement objectives + risk de fraude", "b": "<p><strong>2210.A2</strong> — o auditor considera a <strong>probabilidade de erros, fraude e não-conformidade</strong> significativos ao definir objetivos.</p>"}, {"f": "Critérios adequados (2210.A3)", "b": "<p>o auditor confirma com a gestão os <strong>critérios</strong> para avaliar controles; se inadequados, trabalha com a gestão/board para desenvolvê-los.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="4">[["Na sequência do planejamento, o que vem logo APÓS avaliar os riscos do engagement?", ["Definir os objetivos do engagement", "Emitir o relatório", "Fazer o follow-up", "Distribuir o work program à gerência"], 0, "Ordem: entender → avaliar risco → objetivos → escopo → recursos → work program."], ["O work program (programa de trabalho) deve ser:", ["Aprovado antes de iniciar a execução", "Elaborado só após o trabalho de campo", "Aprovado pela gerência auditada", "Mantido em segredo da equipe"], 0, "Deve ser aprovado antes da implementação; mudanças requerem nova aprovação (2240)."], ["Qual NÃO é critério válido para alocar recursos de um engagement?", ["Preferência pessoal do auditor", "Natureza e complexidade da área", "Restrições de tempo", "Competências disponíveis na equipe"], 0, "Preferência do auditor não é critério; vale risco, complexidade, tempo e competências."], ["Sem um 'criteria' (critério) adequado, o auditor não consegue:", ["Estabelecer um achado", "Planejar o cronograma", "Escolher a equipe", "Abrir o engagement"], 0, "Achado = comparação entre condição (o que é) e critério (o que deveria ser). Sem critério, não há achado."], ["O principal propósito do preliminary survey (levantamento preliminar) é:", ["Entender a área antes de definir os testes detalhados", "Emitir conclusões preliminares à gestão", "Substituir o trabalho de campo", "Aprovar o orçamento da IAA"], 0, "Serve para familiarizar a equipe com riscos/controles e focar o trabalho, evitando esforço desnecessário."]]</script>
+</section>
+<section class="resumo" id="resumo-5" data-num="5" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 5 · Sessão 5 · Domínios II/III</div>
+      <h1>Resumo 05 — Controles Internos (COSO) + Fraude</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="5"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(5)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(5)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Controle = resposta a risco para dar <strong>razoável</strong> segurança quanto a objetivos (operações, reporte, compliance). <strong>COSO IC 2013 = 5 componentes / 17 princípios.</strong> Fraude = ato intencional com engano; gestão previne/detecta, auditoria avalia o <strong>risco de fraude</strong> e reconhece <strong>red flags</strong>.</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>COSO Internal Control (2013) — 5 componentes (CRIME):</strong> <strong>Control Environment, Risk Assessment, Control Activities, Information &amp; Communication, Monitoring.</strong> 17 princípios no total.</li>
+<li>Controle interno dá <strong>segurança razoável</strong>, não absoluta (limitações: erro humano, conluio, override da gestão, custo×benefício).</li>
+<li><strong>Tipos de controle:</strong> <strong>Preventivo</strong> (evita antes), <strong>Detectivo</strong> (acha depois), <strong>Corretivo</strong> (remedia). Também <strong>Diretivo</strong> e <strong>Compensatório</strong> (compensa fraqueza de outro).</li>
+<li><strong>Segregação de funções (SoD):</strong> separar <strong>autorização, custódia, registro e reconciliação</strong>. Falha clássica testada.</li>
+<li><strong>Triângulo da fraude:</strong> <strong>Pressão/Incentivo + Oportunidade + Racionalização.</strong> Controles atacam principalmente a <strong>oportunidade</strong>.</li>
+<li><strong>Responsabilidade por fraude:</strong> <strong>prevenção/detecção é da GESTÃO</strong>; a AI deve ter <strong>proficiência para reconhecer indicadores</strong> (1210.A2) e <strong>avaliar risco de fraude</strong> no planejamento (2210.A2) — não é auditor forense por padrão.</li>
+<li><strong>Tipos de fraude:</strong> apropriação indevida de ativos (asset misappropriation), fraude em demonstrações financeiras, corrupção (suborno, conflito de interesse).</li>
+<li><strong>Controles de TI são parte do COSO</strong> (controles de aplicação e gerais entram em "Control Activities").</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Objetivos de controle (COSO):</strong> Operações (eficácia/eficiência), Reporte (confiabilidade), Compliance (leis/regulamentos).</p>
+<p><strong>Avaliar o desenho vs a eficácia operacional:</strong>
+- <strong>Desenho:</strong> o controle, se operar como previsto, mitiga o risco?
+- <strong>Operacional:</strong> ele de fato operou consistentemente no período? (testar via amostra, reperformance, observação).</p>
+<p><strong>Controle compensatório:</strong> quando o ideal não existe (ex.: sem SoD por equipe pequena), um controle alternativo (ex.: revisão gerencial detalhada) reduz o risco residual. Cobrado em cenários de empresa pequena.</p>
+<p><strong>Red flags / indicadores de fraude:</strong> transações incomuns, ausência de documentação, override de controles, estilo de vida incompatível, funcionário que nunca tira férias, reconciliações atrasadas, relacionamentos próximos com fornecedores.</p>
+<p><strong>Resposta a suspeita de fraude:</strong>
+- Auditor que <strong>suspeita</strong> de irregularidade → <strong>informa as partes apropriadas</strong> (não acusa, não investiga sozinho além de sua competência).
+- Pode recomendar investigação por especialistas. Preservar evidência e confidencialidade.</p>
+<p><strong>Fraud risk assessment:</strong> identificar esquemas possíveis, avaliar probabilidade/impacto, mapear controles antifraude, testar lacunas. Entra no planejamento do engagement.</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>"Controle dá segurança absoluta"</strong> = sempre errado. É <strong>razoável</strong>.</li>
+<li><strong>AI é responsável por prevenir fraude?</strong> Não — é da <strong>gestão</strong>. AI avalia/reconhece.</li>
+<li><strong>Detectivo vs preventivo:</strong> reconciliação e auditoria = detectivos; senha e SoD = preventivos. Não troque.</li>
+<li><strong>Override da gestão</strong> é limitação que <strong>nenhum</strong> controle elimina totalmente — por isso o board e a cultura importam.</li>
+<li><strong>Conluio</strong> derrota até a SoD bem desenhada.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Para controles: pergunte "esse controle ataca a <strong>causa-raiz do risco</strong>?" e prefira <strong>prevenir &gt; detectar &gt; corrigir</strong> quando custo permitir. Para fraude: a AI <strong>avalia e reporta</strong>, a <strong>gestão previne</strong>; nunca marque a AI como dona da prevenção.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>5 componentes COSO · segurança razoável · preventivo/detectivo/corretivo/compensatório · SoD · triângulo da fraude · 1210.A2 e 2210.A2 · suspeita → reportar partes apropriadas.</p></div>
+  <script type="application/json" class="flashdata" data-r="5">[{"f": "COSO Internal Control (2013) — 5 componentes (CRIME)", "b": "<p><strong>Control Environment, Risk Assessment, Control Activities, Information &amp; Communication, Monitoring.</strong> 17 princípios no total.</p>"}, {"f": "Controle interno dá segurança razoável, não absoluta (limitações: erro…", "b": "<p>Controle interno dá segurança razoável, não absoluta (limitações: erro humano, conluio, override da gestão, custo×benefício).</p>"}, {"f": "Tipos de controle", "b": "<p><strong>Preventivo</strong> (evita antes), <strong>Detectivo</strong> (acha depois), <strong>Corretivo</strong> (remedia). Também <strong>Diretivo</strong> e <strong>Compensatório</strong> (compensa fraqueza de outro).</p>"}, {"f": "Segregação de funções (SoD)", "b": "<p>separar <strong>autorização, custódia, registro e reconciliação</strong>. Falha clássica testada.</p>"}, {"f": "Triângulo da fraude", "b": "<p><strong>Pressão/Incentivo + Oportunidade + Racionalização.</strong> Controles atacam principalmente a <strong>oportunidade</strong>.</p>"}, {"f": "Responsabilidade por fraude", "b": "<p><strong>prevenção/detecção é da GESTÃO</strong>; a AI deve ter <strong>proficiência para reconhecer indicadores</strong> (1210.A2) e <strong>avaliar risco de fraude</strong> no planejamento (2210.A2) — não é auditor forense por padrão.</p>"}, {"f": "Tipos de fraude", "b": "<p>apropriação indevida de ativos (asset misappropriation), fraude em demonstrações financeiras, corrupção (suborno, conflito de interesse).</p>"}, {"f": "Controles de TI são parte do COSO", "b": "<p>(controles de aplicação e gerais entram em \"Control Activities\").</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="5">[["O controle interno fornece à organização segurança:", ["Razoável", "Absoluta", "Garantida por lei", "Apenas financeira"], 0, "Segurança RAZOÁVEL — há limitações: erro humano, conluio, override da gestão, custo×benefício."], ["Uma reconciliação contábil mensal é um controle predominantemente:", ["Detectivo", "Preventivo", "Diretivo", "Inexistente"], 0, "Detecta erros após ocorrerem. Preventivo evita antes (ex.: senha, SoD)."], ["A responsabilidade PRIMÁRIA por prevenir e detectar fraude é:", ["Da gestão", "Da auditoria interna", "Do auditor externo", "Do board apenas"], 0, "É da gestão. A AI deve ter proficiência para reconhecer indicadores (1210.A2) e avaliar risco de fraude (2210.A2)."], ["O triângulo da fraude é composto por pressão, oportunidade e:", ["Racionalização", "Reconciliação", "Regulação", "Reputação"], 0, "Pressão/incentivo + Oportunidade + Racionalização. Controles atacam sobretudo a oportunidade."], ["Quantos componentes tem o COSO Internal Control (2013)?", ["5", "3", "7", "17"], 0, "5 componentes (CRIME) e 17 princípios."]]</script>
+</section>
+<section class="resumo" id="resumo-6" data-num="6" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 6 · Sessão 6 · Domínio III (Performing the Engagement)</div>
+      <h1>Resumo 06 — Performing: Evidência, Papéis de Trabalho e Supervisão</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="6"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(6)">🃏 Flashcards (7)</button>
+    <button class="btn" onclick="openQuiz(6)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Executar = <strong>identificar → analisar → avaliar → documentar</strong> informações suficientes para sustentar conclusões (2300). Evidência boa = <strong>suficiente, confiável (competente), relevante e útil</strong>. Tudo registrado em <strong>papéis de trabalho</strong>, sob <strong>supervisão</strong> (2340).</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>4 qualidades da informação/evidência (2310):</strong> <strong>Sufficient</strong> (factual, adequada, convincente — quantidade), <strong>Reliable/Competent</strong> (melhor evidência disponível — confiabilidade), <strong>Relevant</strong> (relacionada aos objetivos), <strong>Useful</strong> (ajuda a organização a atingir metas).</li>
+<li><strong>Hierarquia de confiabilidade:</strong> evidência <strong>obtida diretamente pelo auditor</strong> (observação, reperformance) &gt; <strong>externa independente</strong> (confirmação de terceiros) &gt; <strong>interna</strong> &gt; <strong>indagação verbal</strong> (a mais fraca).</li>
+<li><strong>Papéis de trabalho (2330):</strong> documentam informações que <strong>suportam conclusões e resultados</strong>. O CAE controla <strong>acesso, retenção e liberação a terceiros</strong> (com aprovação da alta gestão e/ou jurídico).</li>
+<li><strong>Supervisão (2340):</strong> <strong>deve</strong> haver supervisão apropriada para <strong>garantir que objetivos sejam atingidos, qualidade assegurada e equipe desenvolvida</strong> — evidenciada e documentada.</li>
+<li><strong>Review notes</strong> (notas de revisão do supervisor): podem ser <strong>descartadas após</strong> os papéis serem corrigidos; servem ao controle de qualidade interno; <strong>não</strong> são discutidas com a gestão.</li>
+<li><strong>Conclusões devem fluir logicamente</strong> da evidência: critério (devia ser) × condição (é) → causa → efeito → recomendação.</li>
+<li><strong>Analytical evidence:</strong> procedimentos analíticos geram evidência; variações inesperadas exigem <strong>investigação adicional</strong> (não se assume explicação).</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Técnicas de coleta de evidência:</strong>
+- <strong>Observação</strong> — ver o processo (forte para existência/execução; fraca: pode mudar comportamento — efeito Hawthorne).
+- <strong>Inspeção/Exame de documentos</strong> — vouching (do registro ao documento) e tracing (do documento ao registro).
+- <strong>Reperformance/Recálculo</strong> — auditor refaz o controle (evidência muito forte).
+- <strong>Confirmação</strong> — terceiro independente confirma (forte).
+- <strong>Indagação (inquiry)</strong> — perguntar; sempre <strong>corroborar</strong> com outra evidência (fraca isolada).
+- <strong>Analytical procedures</strong> — comparar com expectativa.</p>
+<p><strong>Tipos de evidência:</strong> física, testemunhal, documental, analítica. <strong>Documental externa &gt; interna.</strong></p>
+<p><strong>Papéis de trabalho — propósitos:</strong>
+- Sustentar a comunicação do engagement.
+- Auxiliar planejamento, execução e revisão.
+- Documentar se objetivos foram atingidos.
+- Base para o QAIP e para defesa em disputas.
+- Apoiar contadores/reguladores quando aplicável.</p>
+<p><strong>Controle/retenção (2330.A1–A2):</strong> CAE define requisitos de retenção consistentes com diretrizes da organização e regulação; controla liberação a partes internas/externas.</p>
+<p><strong>Supervisão por nível de experiência:</strong> quanto <strong>menos experiente</strong> a equipe, <strong>mais</strong> supervisão. A supervisão cobre adequação do programa, suficiência da evidência e exatidão das conclusões.</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Indagação verbal sozinha não basta</strong> — precisa de corroboração. Distrator comum dá "perguntar ao gerente" como melhor evidência (errado).</li>
+<li><strong>Reperformance/observação direta &gt; documento interno &gt; inquiry.</strong> Saber a hierarquia resolve várias questões.</li>
+<li><strong>Review notes podem ser descartadas</strong> após correção (Q32 do banco) — não viram parte permanente nem vão para a gestão.</li>
+<li><strong>Quem libera papéis de trabalho a terceiros?</strong> O <strong>CAE</strong> (com aprovação adequada), não o auditor individual.</li>
+<li><strong>Variação analítica inesperada → investigar</strong>, nunca aceitar a primeira explicação informal.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Prefira a evidência <strong>mais objetiva e independente do auditado</strong> e <strong>gerada/obtida diretamente pelo auditor</strong>. Entre "perguntar" e "verificar", verificar vence. Conclusão sem evidência suficiente = não comunicar ainda.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>4 qualidades (suficiente/confiável/relevante/útil) · hierarquia de confiabilidade · técnicas (observação/reperformance/confirmação/inspeção/inquiry) · papéis de trabalho e controle do CAE · supervisão 2340 · review notes descartáveis.</p></div>
+  <script type="application/json" class="flashdata" data-r="6">[{"f": "4 qualidades da informação/evidência (2310)", "b": "<p><strong>Sufficient</strong> (factual, adequada, convincente — quantidade), <strong>Reliable/Competent</strong> (melhor evidência disponível — confiabilidade), <strong>Relevant</strong> (relacionada aos objetivos), <strong>Useful</strong> (ajuda a organização a atingir metas).</p>"}, {"f": "Hierarquia de confiabilidade", "b": "<p>evidência <strong>obtida diretamente pelo auditor</strong> (observação, reperformance) &gt; <strong>externa independente</strong> (confirmação de terceiros) &gt; <strong>interna</strong> &gt; <strong>indagação verbal</strong> (a mais fraca).</p>"}, {"f": "Papéis de trabalho (2330)", "b": "<p>documentam informações que <strong>suportam conclusões e resultados</strong>. O CAE controla <strong>acesso, retenção e liberação a terceiros</strong> (com aprovação da alta gestão e/ou jurídico).</p>"}, {"f": "Supervisão (2340)", "b": "<p><strong>deve</strong> haver supervisão apropriada para <strong>garantir que objetivos sejam atingidos, qualidade assegurada e equipe desenvolvida</strong> — evidenciada e documentada.</p>"}, {"f": "Review notes", "b": "<p>(notas de revisão do supervisor): podem ser <strong>descartadas após</strong> os papéis serem corrigidos; servem ao controle de qualidade interno; <strong>não</strong> são discutidas com a gestão.</p>"}, {"f": "Conclusões devem fluir logicamente", "b": "<p>da evidência: critério (devia ser) × condição (é) → causa → efeito → recomendação.</p>"}, {"f": "Analytical evidence", "b": "<p>procedimentos analíticos geram evidência; variações inesperadas exigem <strong>investigação adicional</strong> (não se assume explicação).</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="6">[["Entre as opções, qual costuma ser a evidência MAIS forte?", ["Reperformance do controle pelo próprio auditor", "Indagação verbal ao gerente", "E-mail interno do auditado", "Memorando de política antigo"], 0, "Evidência obtida diretamente pelo auditor (reperformance/observação) é a mais confiável; indagação verbal é a mais fraca."], ["As 4 qualidades da informação/evidência (2310) são:", ["Suficiente, confiável, relevante e útil", "Precisa, clara, concisa e completa", "Inerente, residual, bruta e líquida", "Preventiva, detectiva, corretiva e diretiva"], 0, "Sufficient, Reliable, Relevant, Useful."], ["As review notes (notas de revisão do supervisor):", ["Podem ser descartadas após os papéis serem corrigidos", "Tornam-se parte permanente do relatório", "São enviadas à gestão auditada", "Substituem os papéis de trabalho"], 0, "Servem ao controle de qualidade interno; podem ser descartadas após as correções e não vão à gestão."], ["Quem é responsável por autorizar a liberação de papéis de trabalho a terceiros?", ["O CAE (com aprovação adequada)", "Qualquer auditor da equipe", "A gerência auditada", "O auditor externo"], 0, "O CAE controla acesso, retenção e liberação (2330.A1/A2)."], ["A indagação verbal (inquiry), isoladamente, é considerada:", ["Evidência fraca, que precisa de corroboração", "A evidência mais confiável", "Suficiente para concluir", "Equivalente à reperformance"], 0, "Precisa ser corroborada por outra evidência mais objetiva."]]</script>
+</section>
+<section class="resumo" id="resumo-7" data-num="7" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 7 · Sessão 7 · Domínio III (Performing the Engagement)</div>
+      <h1>Resumo 07 — Amostragem, Estatística e Procedimentos Analíticos / Data Analytics</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="7"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(7)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(7)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Quando não dá para testar 100%, <strong>amostra-se</strong>. <strong>Estatística</strong> = seleção aleatória + projeção com confiança mensurável; <strong>não estatística</strong> = julgamento. <strong>Procedimentos analíticos</strong> comparam o real com uma <strong>expectativa</strong>; <strong>data analytics/CAATs</strong> ampliam para 100% da população.</p>
+<hr /></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>Amostragem estatística:</strong> permite <strong>medir/quantificar o risco de amostragem</strong> e <strong>projetar</strong> o resultado para a população com nível de confiança. Exige <strong>seleção aleatória</strong>.</li>
+<li><strong>Amostragem não estatística (por julgamento):</strong> pode ser <strong>mais custo-efetiva</strong>, mas <strong>não</strong> permite projeção estatística objetiva. A escolha <strong>afeta os procedimentos de teste e a avaliação</strong>, não a "competência" da evidência por si.</li>
+<li><strong>Sampling risk:</strong> risco de a amostra <strong>não representar</strong> a população (conclusão difere do teste de 100%). <strong>Non-sampling risk:</strong> erro humano/procedimento errado (independe do tamanho da amostra).</li>
+<li><strong>Attribute sampling</strong> = testa <strong>taxa de desvio/ocorrência</strong> (sim/não, controle funcionou ou não) → usado em <strong>testes de controle</strong>.</li>
+<li><strong>Variables sampling</strong> = estima <strong>valor/montante</strong> (R$) → usado em <strong>testes substantivos</strong> (ex.: superavaliação de estoque).</li>
+<li><strong>Tamanho da amostra ↑ quando:</strong> ↑ nível de confiança desejado, ↓ erro tolerável (tolerable rate/misstatement), ↑ taxa de desvio esperada, ↑ variabilidade da população. População <strong>grande</strong> quase não muda o tamanho.</li>
+<li><strong>Procedimentos analíticos:</strong> úteis no <strong>planejamento</strong> (identificar áreas de risco) e na <strong>execução</strong> (evidência); diferenças significativas do esperado exigem <strong>investigação</strong>.</li>
+<li><strong>CAATs / data analytics:</strong> permitem testar <strong>100% da população</strong>, achar anomalias, duplicidades, lacunas de sequência; <strong>Benford</strong> detecta padrões anômalos de dígitos.</li>
+</ol>
+<hr /></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Métodos de seleção:</strong>
+- <strong>Aleatória simples</strong> (random) — cada item igual chance.
+- <strong>Sistemática</strong> (intervalo fixo) — cuidado com padrões cíclicos na população.
+- <strong>Estratificada</strong> — divide a população em subgrupos homogêneos (reduz variabilidade, melhora eficiência) — boa quando há itens de valor muito alto.
+- <strong>Por blocos/haphazard</strong> — geralmente <strong>inadequadas</strong> para inferência estatística.</p>
+<p><strong>Parâmetros estatísticos (relação com o tamanho da amostra):</strong>
+| Parâmetro | Efeito no tamanho |
+|---|---|
+| ↑ Confiança | ↑ amostra |
+| ↑ Erro tolerável | ↓ amostra |
+| ↑ Erro esperado | ↑ amostra |
+| ↑ Variabilidade (desvio-padrão) | ↑ amostra |</p>
+<p><strong>Procedimentos analíticos — exemplos:</strong> análise de tendência (year-over-year), análise de razões (ratio), comparação com orçamento/setor, análise de regressão, razoabilidade. Q1 do banco: para avaliar <strong>razoabilidade de despesas mensais</strong>, use <strong>trending year-over-year</strong> (não comparar a outros departamentos com atividades diferentes).</p>
+<p><strong>Quando usar analytics no engagement:</strong> planejamento (foco), teste (evidência corroborativa), revisão final (consistência geral).</p>
+<p><strong>Data analytics — capacidades:</strong> população inteira, monitoramento contínuo (continuous auditing), detecção de exceções, matching de bases (ex.: folha × RH), análise de duplicidades e gaps. Requer dados de <strong>qualidade</strong> e entendimento da fonte.</p>
+<hr /></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>"Estatística dá evidência mais competente que não estatística"</strong> = FALSO. A diferença é a <strong>capacidade de projetar/medir risco</strong>, não a competência da evidência (Q2 do banco: resposta certa = "a decisão afeta os procedimentos de teste").</li>
+<li><strong>Attribute (controle/taxa) vs Variables (valor/R$)</strong> — não troque.</li>
+<li><strong>População grande → amostra muito maior?</strong> Não significativamente. O que manda é confiança, erro tolerável, erro esperado e variabilidade.</li>
+<li><strong>Sampling risk vs non-sampling risk</strong> — aumentar a amostra reduz o <strong>sampling</strong>, não o <strong>non-sampling</strong> (erro de execução).</li>
+<li><strong>Variação analítica = explicada?</strong> Só após <strong>investigar</strong>. Não aceite explicação não corroborada.</li>
+</ul>
+<hr /></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Teste de <strong>controle</strong> → pense <strong>attribute</strong>. Teste de <strong>valor monetário</strong> → pense <strong>variables</strong>. Se a questão pede "quando a amostra aumenta", lembre: <strong>mais confiança e menos erro tolerável = amostra maior</strong>. Diferença analítica inesperada → <strong>investigar</strong>.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>Estatística projeta/mede risco · não estatística = julgamento (pode ser mais barata) · attribute vs variables · drivers do tamanho da amostra · sampling vs non-sampling risk · analytics testa 100% · variação → investigar.</p></div>
+  <script type="application/json" class="flashdata" data-r="7">[{"f": "Amostragem estatística", "b": "<p>permite <strong>medir/quantificar o risco de amostragem</strong> e <strong>projetar</strong> o resultado para a população com nível de confiança. Exige <strong>seleção aleatória</strong>.</p>"}, {"f": "Amostragem não estatística (por julgamento)", "b": "<p>pode ser <strong>mais custo-efetiva</strong>, mas <strong>não</strong> permite projeção estatística objetiva. A escolha <strong>afeta os procedimentos de teste e a avaliação</strong>, não a \"competência\" da evidência por si.</p>"}, {"f": "Sampling risk", "b": "<p>risco de a amostra <strong>não representar</strong> a população (conclusão difere do teste de 100%). <strong>Non-sampling risk:</strong> erro humano/procedimento errado (independe do tamanho da amostra).</p>"}, {"f": "Attribute sampling", "b": "<p>= testa <strong>taxa de desvio/ocorrência</strong> (sim/não, controle funcionou ou não) → usado em <strong>testes de controle</strong>.</p>"}, {"f": "Variables sampling", "b": "<p>= estima <strong>valor/montante</strong> (R$) → usado em <strong>testes substantivos</strong> (ex.: superavaliação de estoque).</p>"}, {"f": "Tamanho da amostra ↑ quando", "b": "<p>↑ nível de confiança desejado, ↓ erro tolerável (tolerable rate/misstatement), ↑ taxa de desvio esperada, ↑ variabilidade da população. População <strong>grande</strong> quase não muda o tamanho.</p>"}, {"f": "Procedimentos analíticos", "b": "<p>úteis no <strong>planejamento</strong> (identificar áreas de risco) e na <strong>execução</strong> (evidência); diferenças significativas do esperado exigem <strong>investigação</strong>.</p>"}, {"f": "CAATs / data analytics", "b": "<p>permitem testar <strong>100% da população</strong>, achar anomalias, duplicidades, lacunas de sequência; <strong>Benford</strong> detecta padrões anômalos de dígitos.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="7">[["Testes de CONTROLE (taxa de desvio) usam amostragem por:", ["Atributo", "Variáveis", "Conveniência", "Blocos"], 0, "Attribute sampling testa taxa de ocorrência (controle funcionou ou não). Variables estima valor monetário."], ["Para estimar o VALOR (R$) de uma superavaliação de estoque, usa-se amostragem por:", ["Variáveis", "Atributo", "Julgamento puro", "Sequência"], 0, "Variables sampling estima montantes — usado em testes substantivos."], ["A principal vantagem da amostragem ESTATÍSTICA sobre a não estatística é:", ["Permitir projetar o resultado e medir o risco de amostragem", "Produzir evidência mais 'competente'", "Dispensar seleção aleatória", "Eliminar o non-sampling risk"], 0, "Q2 do banco: a competência da evidência não é maior; o ganho é projeção/medição objetiva do risco."], ["Aumentar o nível de confiança desejado faz o tamanho da amostra:", ["Aumentar", "Diminuir", "Ficar igual", "Ir a zero"], 0, "↑ confiança → ↑ amostra. ↑ erro tolerável → ↓ amostra."], ["Aumentar o tamanho da amostra reduz qual risco?", ["Sampling risk (não o non-sampling)", "Non-sampling risk", "Ambos igualmente", "Nenhum"], 0, "Aumentar a amostra reduz o risco de amostragem; o non-sampling (erro de execução) independe do tamanho."]]</script>
+</section>
+<section class="resumo" id="resumo-8" data-num="8" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 8 · Sessão 8 · Domínio III (Performing the Engagement)</div>
+      <h1>Resumo 08 — Auditoria de TI / Sistemas de Informação</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="8"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(8)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(8)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Controles de TI = <strong>gerais (ITGC)</strong> + <strong>de aplicação</strong>. Gerais sustentam o ambiente (acesso, mudanças, operações, desenvolvimento); de aplicação garantem <strong>integridade de cada transação</strong> (input/process/output). Sobre isso: <strong>cyber, BCP/DR e governança de TI</strong>.</p></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>ITGC (General Controls):</strong> <strong>acesso lógico/físico, gestão de mudanças (change management), desenvolvimento de sistemas (SDLC), operações e backup.</strong> Se os gerais falham, <strong>não se pode confiar</strong> nos controles de aplicação.</li>
+<li><strong>Application Controls:</strong> <strong>Input</strong> (validação, dígito verificador, edit checks), <strong>Processing</strong> (totais de controle, reconciliação, run-to-run), <strong>Output</strong> (distribuição e revisão). Garantem <strong>completeza, exatidão e validade</strong> dos dados.</li>
+<li><strong>Segregação de funções em TI:</strong> separar <strong>desenvolvimento, operações e segurança/dados</strong>. Programador não deve ter acesso a produção.</li>
+<li><strong>Logical access controls:</strong> princípio do <strong>menor privilégio</strong> e <strong>need-to-know</strong>; autenticação (algo que você sabe/tem/é); revisão periódica de acessos.</li>
+<li><strong>BCP/DR:</strong> <strong>BCP</strong> (continuidade do negócio, amplo) &gt; <strong>DRP</strong> (recuperação de TI). Métricas: <strong>RTO</strong> (tempo aceitável até recuperar) e <strong>RPO</strong> (perda máxima de dados aceitável). Plano deve ser <strong>testado</strong> periodicamente.</li>
+<li><strong>Backups:</strong> estratégia (full/incremental/diferencial), <strong>off-site/replicação</strong>, e <strong>teste de restauração</strong> (backup não testado ≠ backup).</li>
+<li><strong>CIA da segurança da informação:</strong> <strong>Confidencialidade, Integridade, Disponibilidade.</strong></li>
+<li><strong>Auditor de TI / proficiência (1210.A3):</strong> o auditor precisa de conhecimento suficiente de riscos e controles de TI e técnicas de auditoria baseadas em tecnologia; pode usar especialista quando necessário.</li>
+</ol></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Por que ITGC primeiro:</strong> controles de aplicação só são confiáveis se o ambiente geral (mudanças, acesso) for confiável. Auditor avalia ITGC antes de confiar em controles automatizados.</p>
+<p><strong>Change management:</strong> mudanças autorizadas, testadas, aprovadas e segregadas (quem desenvolve ≠ quem move para produção). Ambientes separados: desenvolvimento → teste/homologação → produção.</p>
+<p><strong>SDLC (desenvolvimento):</strong> envolvimento do auditor é <strong>consultivo/preventivo</strong> — revisar controles <strong>durante</strong> o desenvolvimento é mais barato que corrigir depois; cuidado para <strong>não comprometer objetividade</strong> (não tomar decisões de gestão/desenho).</p>
+<p><strong>Cybersecurity:</strong> camadas (defense in depth), firewall, IDS/IPS, criptografia, gestão de patches, conscientização. Auditoria avalia governança de cyber, resposta a incidentes e controles de acesso.</p>
+<p><strong>Continuidade (BCP/DR):</strong>
+- <strong>BIA (Business Impact Analysis):</strong> identifica processos críticos e define RTO/RPO.
+- Estratégias de site alternativo: <strong>hot site</strong> (pronto, caro), <strong>warm site</strong> (parcial), <strong>cold site</strong> (infraestrutura básica, barato, lento).
+- Plano <strong>documentado, comunicado e testado</strong>; resultados de teste retroalimentam o plano.</p>
+<p><strong>Dados e privacidade:</strong> controles sobre dados pessoais (LGPD/GDPR), classificação de informação, retenção e descarte seguro.</p>
+<p><strong>End-user computing / planilhas:</strong> risco de erro e falta de controle de versão; cobrado como fraqueza de controle.</p></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>ITGC vs application controls</strong> — não troque. Acesso/mudança = geral; validação de campo/total de lote = aplicação.</li>
+<li><strong>Hot vs cold site</strong> — hot = recuperação rápida e cara; cold = barata e lenta.</li>
+<li><strong>RTO ≠ RPO</strong> — RTO é <strong>tempo</strong> para voltar; RPO é <strong>quanto de dado</strong> se aceita perder.</li>
+<li><strong>Backup não testado</strong> não conta como controle eficaz.</li>
+<li><strong>Auditor codificando/decidindo no SDLC</strong> → perde objetividade; o papel é avaliar/aconselhar.</li>
+<li><strong>Programador com acesso a produção</strong> = falha de SoD em TI (clássico).</li>
+</ul></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Se o cenário envolve <strong>integridade de uma transação específica</strong> → controle <strong>de aplicação</strong>. Se envolve <strong>ambiente, acesso, mudança, operação</strong> → controle <strong>geral (ITGC)</strong>, e ele é pré-requisito para confiar nos demais.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>ITGC (acesso/mudança/SDLC/operações) · application (input/process/output) · SoD em TI · menor privilégio · BCP&gt;DRP, RTO/RPO, hot/cold site · CIA · 1210.A3.</p></div>
+  <script type="application/json" class="flashdata" data-r="8">[{"f": "ITGC (General Controls)", "b": "<p><strong>acesso lógico/físico, gestão de mudanças (change management), desenvolvimento de sistemas (SDLC), operações e backup.</strong> Se os gerais falham, <strong>não se pode confiar</strong> nos controles de aplicação.</p>"}, {"f": "Application Controls", "b": "<p><strong>Input</strong> (validação, dígito verificador, edit checks), <strong>Processing</strong> (totais de controle, reconciliação, run-to-run), <strong>Output</strong> (distribuição e revisão). Garantem <strong>completeza, exatidão e validade</strong> dos dados.</p>"}, {"f": "Segregação de funções em TI", "b": "<p>separar <strong>desenvolvimento, operações e segurança/dados</strong>. Programador não deve ter acesso a produção.</p>"}, {"f": "Logical access controls", "b": "<p>princípio do <strong>menor privilégio</strong> e <strong>need-to-know</strong>; autenticação (algo que você sabe/tem/é); revisão periódica de acessos.</p>"}, {"f": "BCP/DR", "b": "<p><strong>BCP</strong> (continuidade do negócio, amplo) &gt; <strong>DRP</strong> (recuperação de TI). Métricas: <strong>RTO</strong> (tempo aceitável até recuperar) e <strong>RPO</strong> (perda máxima de dados aceitável). Plano deve ser <strong>testado</strong> periodicamente.</p>"}, {"f": "Backups", "b": "<p>estratégia (full/incremental/diferencial), <strong>off-site/replicação</strong>, e <strong>teste de restauração</strong> (backup não testado ≠ backup).</p>"}, {"f": "CIA da segurança da informação", "b": "<p><strong>Confidencialidade, Integridade, Disponibilidade.</strong></p>"}, {"f": "Auditor de TI / proficiência (1210.A3)", "b": "<p>o auditor precisa de conhecimento suficiente de riscos e controles de TI e técnicas de auditoria baseadas em tecnologia; pode usar especialista quando necessário.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="8">[["Um 'edit check' que valida o formato de um campo digitado é um controle:", ["De aplicação (input)", "Geral (ITGC) de acesso", "De continuidade (BCP)", "Físico"], 0, "Controles de aplicação garantem integridade da transação (input/process/output)."], ["Gestão de mudanças, acesso lógico e operações de TI são exemplos de:", ["Controles gerais de TI (ITGC)", "Controles de aplicação", "Controles compensatórios manuais", "Procedimentos analíticos"], 0, "ITGC sustentam o ambiente; se falham, não se pode confiar nos controles de aplicação."], ["O RTO (Recovery Time Objective) mede:", ["O tempo aceitável até recuperar o serviço", "A quantidade máxima de dados que se aceita perder", "O custo do hot site", "O número de backups"], 0, "RTO = tempo para voltar. RPO = quanto de dado se aceita perder."], ["Um 'hot site' caracteriza-se por:", ["Recuperação rápida, custo alto", "Recuperação lenta, custo baixo", "Apenas infraestrutura básica", "Não conter equipamentos"], 0, "Hot = pronto e caro; cold = barato e lento; warm = intermediário."], ["Um programador com acesso direto ao ambiente de produção representa:", ["Falha de segregação de funções em TI", "Boa prática de eficiência", "Controle compensatório", "Controle de aplicação"], 0, "Desenvolvimento, operações e segurança devem ser segregados."]]</script>
+</section>
+<section class="resumo" id="resumo-9" data-num="9" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 9 · Sessão 9 · Domínio IV (Communicating Results)</div>
+      <h1>Resumo 09 — Comunicação de Resultados</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="9"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(9)">🃏 Flashcards (8)</button>
+    <button class="btn" onclick="openQuiz(9)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Comunicar = <strong>2400</strong>. Toda comunicação deve incluir <strong>objetivos, escopo e resultados</strong> (2410) e ser <strong>precisa, objetiva, clara, concisa, construtiva, completa e tempestiva</strong> (2420). Achado = <strong>Critério + Condição + Causa + Efeito + Recomendação</strong>. Erros → <strong>2421 (errata)</strong>.</p></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>2410 — Conteúdo mínimo:</strong> objetivos, escopo e <strong>resultados</strong> (conclusões, recomendações e/ou planos de ação). Pode incluir <strong>opinião geral</strong> e o background.</li>
+<li><strong>2420 — Qualidade (7 atributos):</strong> <strong>Accurate, Objective, Clear, Concise, Constructive, Complete, Timely.</strong> (decore a sigla mental: "A-O-C-C-C-C-T").</li>
+<li><strong>Os 5 elementos de um achado:</strong> <strong>Criteria</strong> (o que devia ser) · <strong>Condition</strong> (o que é) · <strong>Cause</strong> (por que aconteceu) · <strong>Effect</strong> (impacto/risco) · <strong>Recommendation/Action</strong> (o que fazer).</li>
+<li><strong>2421 — Erros e omissões:</strong> se uma comunicação final contém erro/omissão <strong>significativo</strong>, o CAE <strong>comunica a correção a todas as partes</strong> que receberam a versão original.</li>
+<li><strong>2430 — Conformidade:</strong> só dizer <strong>"conducted in conformance with the Standards"</strong> se o <strong>QAIP</strong> suportar. <strong>2431 — Não conformidade:</strong> divulgar princípio(s) não cumprido(s), razão e impacto quando afetar o engagement específico.</li>
+<li><strong>2440 — Disseminação:</strong> o <strong>CAE</strong> comunica resultados às <strong>partes apropriadas</strong>; é responsável por revisar e aprovar a comunicação final antes da emissão e decide a quem distribuir. <strong>2440.A2:</strong> liberar a partes externas requer avaliar risco, consultar gestão/jurídico e controlar a distribuição.</li>
+<li><strong>Opiniões e conclusões (2410.A1):</strong> opinião/conclusão geral leva em conta expectativas de alta gestão/board; deve ser <strong>suportada por evidência suficiente, confiável, relevante e útil</strong>.</li>
+<li><strong>Interim reports (2410.A3 / relatórios interinos):</strong> comunicam <strong>informação que exige atenção imediata</strong>, mudança de escopo, ou progresso em engagements longos — <strong>não</strong> substituem o relatório final.</li>
+</ol></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Atributos de qualidade (2420) — significado:</strong>
+- <strong>Accurate:</strong> sem erros/distorções, fiel aos fatos.
+- <strong>Objective:</strong> justo, imparcial, sem viés.
+- <strong>Clear:</strong> lógico, fácil de entender, sem jargão desnecessário.
+- <strong>Concise:</strong> direto ao ponto, sem excesso.
+- <strong>Constructive:</strong> ajuda o auditado e a organização (melhoria, não punição).
+- <strong>Complete:</strong> nada essencial omitido para os destinatários.
+- <strong>Timely:</strong> oportuno — útil para a ação corretiva.</p>
+<p><strong>Recomendações vs planos de ação:</strong> recomendações endereçam <strong>causa-raiz</strong> (não só o sintoma). Bom achado liga causa↔efeito↔recomendação coerentemente.</p>
+<p><strong>Concordância da gestão:</strong> respostas da gestão (management response/action plans) podem ser incluídas; discordâncias podem ser apresentadas com a posição de ambas as partes.</p>
+<p><strong>Opinião geral (overall opinion):</strong> ao emitir, o CAE considera estratégia/objetivos da organização e riscos; suporta com evidência e declara escopo, período e limitações.</p>
+<p><strong>Comunicação preliminar/saída (exit/closing):</strong> discutir conclusões com a gestão antes de emitir o final reduz surpresas e corrige imprecisões — boa prática de qualidade e construtividade.</p></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Interim report serve para atenção imediata/progresso</strong>, não para "concluir antes" sem evidência (Q10 do banco: razão primária do relatório interino = comunicar informação que <strong>requer atenção imediata</strong>).</li>
+<li><strong>Errata (2421)</strong> vai para <strong>todos</strong> os que receberam o original — não só para a gestão.</li>
+<li><strong>"Conforms with Standards"</strong> exige <strong>QAIP</strong>; sem isso, não pode afirmar.</li>
+<li><strong>Quem aprova e distribui o relatório final?</strong> O <strong>CAE</strong> — controla destinatários, sobretudo externos (2440.A2).</li>
+<li><strong>Recomendação que trata só o sintoma</strong> (não a causa) é fraca — distrator comum.</li>
+<li><strong>Omitir o "effect"</strong> enfraquece o achado: sem impacto, a gestão não prioriza.</li>
+</ul></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Boa comunicação respeita os <strong>7 atributos (2420)</strong> e traz os <strong>5 elementos do achado</strong>. Entre relatórios, vence o <strong>tempestivo, construtivo e suportado por evidência</strong>, aprovado e distribuído pelo <strong>CAE</strong> às partes apropriadas.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>2410 (objetivos/escopo/resultados) · 2420 (7 atributos) · 5 elementos do achado · 2421 errata a todos · 2430/2431 conformidade · 2440 CAE distribui · interim report = atenção imediata.</p></div>
+  <script type="application/json" class="flashdata" data-r="9">[{"f": "2410 — Conteúdo mínimo", "b": "<p>objetivos, escopo e <strong>resultados</strong> (conclusões, recomendações e/ou planos de ação). Pode incluir <strong>opinião geral</strong> e o background.</p>"}, {"f": "2420 — Qualidade (7 atributos)", "b": "<p><strong>Accurate, Objective, Clear, Concise, Constructive, Complete, Timely.</strong> (decore a sigla mental: \"A-O-C-C-C-C-T\").</p>"}, {"f": "Os 5 elementos de um achado", "b": "<p><strong>Criteria</strong> (o que devia ser) · <strong>Condition</strong> (o que é) · <strong>Cause</strong> (por que aconteceu) · <strong>Effect</strong> (impacto/risco) · <strong>Recommendation/Action</strong> (o que fazer).</p>"}, {"f": "2421 — Erros e omissões", "b": "<p>se uma comunicação final contém erro/omissão <strong>significativo</strong>, o CAE <strong>comunica a correção a todas as partes</strong> que receberam a versão original.</p>"}, {"f": "2430 — Conformidade", "b": "<p>só dizer <strong>\"conducted in conformance with the Standards\"</strong> se o <strong>QAIP</strong> suportar. <strong>2431 — Não conformidade:</strong> divulgar princípio(s) não cumprido(s), razão e impacto quando afetar o engagement específico.</p>"}, {"f": "2440 — Disseminação", "b": "<p>o <strong>CAE</strong> comunica resultados às <strong>partes apropriadas</strong>; é responsável por revisar e aprovar a comunicação final antes da emissão e decide a quem distribuir. <strong>2440.A2:</strong> liberar a partes externas requer avaliar risco, consultar gestão/jurídico e controlar a distribuição.</p>"}, {"f": "Opiniões e conclusões (2410.A1)", "b": "<p>opinião/conclusão geral leva em conta expectativas de alta gestão/board; deve ser <strong>suportada por evidência suficiente, confiável, relevante e útil</strong>.</p>"}, {"f": "Interim reports (2410.A3 / relatórios interinos)", "b": "<p>comunicam <strong>informação que exige atenção imediata</strong>, mudança de escopo, ou progresso em engagements longos — <strong>não</strong> substituem o relatório final.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="9">[["Quantos atributos de qualidade a comunicação deve ter (Standard 2420)?", ["7", "5", "4", "3"], 0, "Precisa, Objetiva, Clara, Concisa, Construtiva, Completa e Tempestiva."], ["Os 5 elementos de um achado são critério, condição, causa, efeito e:", ["Recomendação/ação", "Conclusão geral", "Opinião do board", "Amostra"], 0, "Criteria, Condition, Cause, Effect, Recommendation."], ["Se uma comunicação FINAL contém erro significativo, o CAE deve (2421):", ["Comunicar a correção a todos que receberam a versão original", "Corrigir só o arquivo interno", "Avisar apenas a gestão auditada", "Ignorar se já foi distribuída"], 0, "A errata vai a todas as partes que receberam o original."], ["Quem revisa, aprova e decide a distribuição do relatório final?", ["O CAE", "O auditor responsável pelo campo", "A gerência auditada", "O board"], 0, "O CAE é responsável pela comunicação final e sua disseminação (2440), sobretudo a partes externas."], ["O propósito primário de um relatório INTERINO é:", ["Comunicar informação que requer atenção imediata / progresso", "Substituir o relatório final", "Encerrar o engagement", "Emitir a opinião geral"], 0, "Q10 do banco: comunica informação urgente, mudança de escopo ou progresso — não substitui o final."]]</script>
+</section>
+<section class="resumo" id="resumo-10" data-num="10" hidden>
+  <div class="resumo-head">
+    <div>
+      <div class="eyebrow">Sessão 10 · Sessão 10 · Domínios IV e I</div>
+      <h1>Resumo 10 — Follow-up, Monitoramento, Governança/Ética + Revisão Geral</h1>
+    </div>
+    <label class="done-toggle"><input type="checkbox" class="done-cb" data-r="10"> Concluí esta sessão</label>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openFlash(10)">🃏 Flashcards (7)</button>
+    <button class="btn" onclick="openQuiz(10)">📝 Quiz (5)</button>
+    <button class="btn ghost" onclick="toggleRecallMode(this)">🙈 Modo recall (ocultar premissas)</button>
+  </div>
+  <div class="card mapa"><h2>🧠 Mapa mental rápido</h2><p>Depois de comunicar: <strong>monitorar a implementação (2500)</strong>. Se a gestão <strong>aceita um risco inaceitável</strong>, escalar (<strong>2600</strong>). Por cima de tudo: <strong>governança (2110)</strong> e <strong>ética (Code of Ethics)</strong>. Esta sessão também fecha o ciclo com <strong>simulado e revisão geral</strong>.</p></div><div class="card premissas"><h2>⭐ Premissas mais importantes (decore)</h2><p class="tip">💡 Vire estas premissas em flashcards no botão <b>Flashcards</b> acima.</p><ol>
+<li><strong>2500 — Monitoramento:</strong> o <strong>CAE estabelece e mantém um sistema para monitorar a disposição</strong> dos resultados comunicados à gestão. <strong>2500.A1:</strong> processo de <strong>follow-up</strong> para verificar se as ações foram <strong>efetivamente implementadas</strong> ou se a alta gestão <strong>aceitou o risco</strong> de não agir.</li>
+<li><strong>Follow-up é responsabilidade do CAE</strong>, mas a <strong>propriedade da ação corretiva é da gestão</strong>. O auditor verifica; não implementa o conserto.</li>
+<li><strong>2600 — Aceitação de risco pela gestão:</strong> se o CAE concluir que a gestão <strong>aceitou um nível de risco inaceitável</strong> para a organização, deve <strong>discutir com a alta gestão</strong>; se não resolver, <strong>comunicar ao board</strong>. (Não decide sozinho impor a correção.)</li>
+<li><strong>Code of Ethics — 4 princípios + regras:</strong> <strong>Integridade, Objetividade, Confidencialidade, Competência.</strong> Aplica-se a indivíduos e entidades que prestam serviços de auditoria interna.</li>
+<li><strong>Governança (2110):</strong> a AI <strong>avalia e recomenda melhorias</strong> nos processos de governança: promover ética/valores, gestão de desempenho e accountability, comunicar informação de risco/controle às áreas certas, coordenar atividades e comunicação entre board, auditores externos/internos e gestão.</li>
+<li><strong>2110.A1:</strong> avaliar <strong>desenho, implementação e eficácia</strong> dos objetivos, programas e atividades de <strong>ética</strong> da organização.</li>
+<li><strong>Intensidade do follow-up</strong> = função do <strong>risco/significância</strong> do achado e da dificuldade/custo da ação corretiva. Achados de alto risco → follow-up mais rigoroso/frequente.</li>
+</ol></div><div class="card"><h2>📚 Conteúdo essencial</h2><p><strong>Processo de follow-up:</strong>
+- Definir <strong>prazos</strong> e <strong>responsáveis</strong> pelas ações na comunicação final.
+- Acompanhar status (action tracking), reavaliar quando necessário.
+- Concluir quando a ação está <strong>implementada e eficaz</strong> OU quando a <strong>alta gestão/board aceitou formalmente o risco residual</strong>.</p>
+<p><strong>Risco aceito (2600) — passo a passo:</strong>
+1. CAE julga o risco residual aceito como <strong>inaceitável</strong> para a organização.
+2. <strong>Discute com a alta gestão.</strong>
+3. Se não chegam a resolução → <strong>leva ao board</strong>. O board é o árbitro final.</p>
+<p><strong>Governança — pilares (IIA):</strong> ética e valores; accountability; gestão de risco e controle; transparência/comunicação. AI dá assurance sobre todos.</p>
+<p><strong>Ética na prática (Code of Ethics):</strong>
+- <strong>Integridade:</strong> honestidade, diligência, responsabilidade; cumprir a lei.
+- <strong>Objetividade:</strong> sem viés/conflito; não aceitar nada que prejudique o julgamento.
+- <strong>Confidencialidade:</strong> proteger informação; não usar para ganho pessoal.
+- <strong>Competência:</strong> atuar só onde tem conhecimento/habilidade; melhorar continuamente; conformar com as Standards.</p>
+<p><strong>Consulting (recapitulação):</strong> objetivo/escopo acordados com o cliente; problemas significativos de governança/risco/controle identificados durante o trabalho devem ser comunicados; conhecimento adquirido em consulting deve ser considerado na avaliação de risco geral (2440.C2 / 2010.C1).</p></div><details class="acc pegadinhas"><summary>⚠️ Pegadinhas do tema <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><ul>
+<li><strong>Quem implementa a ação corretiva?</strong> A <strong>gestão</strong>. O auditor faz <strong>follow-up/verifica</strong>.</li>
+<li><strong>Gestão aceita risco que o CAE acha inaceitável</strong> → escalar para o <strong>board</strong> (2600), nunca "deixar como está" nem "forçar".</li>
+<li><strong>Follow-up não é opcional</strong> — o CAE deve manter um sistema de monitoramento (2500).</li>
+<li><strong>Confidencialidade ≠ ocultar irregularidade</strong> — o dever de confidencialidade não impede reportar fraude às partes apropriadas/legais.</li>
+<li><strong>Intensidade do follow-up varia com o risco</strong> — não é "tudo igual".</li>
+</ul></div></details><details class="acc duvida"><summary>🎯 Quando em dúvida (regra do tema) <span class="hint">(clique para revelar — teste seu recall antes)</span></summary><div class="acc-body"><p>Pós-engagement: o CAE <strong>monitora</strong>, a gestão <strong>age</strong>, o board <strong>arbitra</strong> risco inaceitável. Qualquer alternativa que faça o auditor <strong>implementar a correção</strong> ou <strong>engolir</strong> um risco inaceitável está errada.</p></div></details><div class="card"><h2>✅ Conceitos-chave para o recall de 15 min</h2><p>2500 follow-up (CAE monitora, gestão age) · 2600 risco inaceitável → alta gestão → board · Code of Ethics (4 princípios) · governança 2110/2110.A1 · intensidade do follow-up ~ risco.</p>
+<hr /></div><div class="card"><h2>🏁 Revisão geral final (use o último bloco de 15 min da sessão 10)</h2><p>Reconstrua de memória, em uma página:
+1. <strong>Domínio I:</strong> independência (reporte ao board) · plano por risco · QAIP externo a cada 5 anos.
+2. <strong>Domínio II:</strong> ordem do planejamento · objetivo vs escopo · avaliação de risco do engagement (2210.A1).
+3. <strong>Domínio III:</strong> hierarquia de evidência · attribute vs variables · ITGC vs application · COSO 5 componentes · fraude (gestão previne, AI avalia).
+4. <strong>Domínio IV:</strong> 7 atributos (2420) · 5 elementos do achado · 2421 errata · 2500 follow-up · 2600 escalar ao board.
+5. <strong>As 12 regras de "quando em dúvida"</strong> em <code>dicas-forma-de-cobranca.md</code>.</p>
+<p>Depois, faça um <strong>simulado cronometrado</strong> (50–100 questões do banco em ritmo de 1,2 min/questão) e revise só os erros.</p></div>
+  <script type="application/json" class="flashdata" data-r="10">[{"f": "2500 — Monitoramento", "b": "<p>o <strong>CAE estabelece e mantém um sistema para monitorar a disposição</strong> dos resultados comunicados à gestão. <strong>2500.A1:</strong> processo de <strong>follow-up</strong> para verificar se as ações foram <strong>efetivamente implementadas</strong> ou se a alta gestão <strong>aceitou o risco</strong> de não agir.</p>"}, {"f": "Follow-up é responsabilidade do CAE", "b": "<p>, mas a <strong>propriedade da ação corretiva é da gestão</strong>. O auditor verifica; não implementa o conserto.</p>"}, {"f": "2600 — Aceitação de risco pela gestão", "b": "<p>se o CAE concluir que a gestão <strong>aceitou um nível de risco inaceitável</strong> para a organização, deve <strong>discutir com a alta gestão</strong>; se não resolver, <strong>comunicar ao board</strong>. (Não decide sozinho impor a correção.)</p>"}, {"f": "Code of Ethics — 4 princípios + regras", "b": "<p><strong>Integridade, Objetividade, Confidencialidade, Competência.</strong> Aplica-se a indivíduos e entidades que prestam serviços de auditoria interna.</p>"}, {"f": "Governança (2110)", "b": "<p>a AI <strong>avalia e recomenda melhorias</strong> nos processos de governança: promover ética/valores, gestão de desempenho e accountability, comunicar informação de risco/controle às áreas certas, coordenar atividades e comunicação entre board, auditores externos/internos e gestão.</p>"}, {"f": "2110.A1", "b": "<p>avaliar <strong>desenho, implementação e eficácia</strong> dos objetivos, programas e atividades de <strong>ética</strong> da organização.</p>"}, {"f": "Intensidade do follow-up", "b": "<p>= função do <strong>risco/significância</strong> do achado e da dificuldade/custo da ação corretiva. Achados de alto risco → follow-up mais rigoroso/frequente.</p>"}]</script>
+  <script type="application/json" class="quizdata" data-r="10">[["Se a gestão aceita um nível de risco que o CAE julga inaceitável, ele deve (2600):", ["Discutir com a alta gestão e, não havendo solução, levar ao board", "Forçar a correção imediatamente", "Ignorar, pois a decisão é da gestão", "Renunciar ao cargo"], 0, "Discute com a alta gestão; se não resolver, comunica ao board, que arbitra."], ["Quem é responsável por IMPLEMENTAR as ações corretivas dos achados?", ["A gestão", "A auditoria interna", "O board", "O auditor externo"], 0, "A gestão age; o auditor faz follow-up e verifica a eficácia."], ["Manter um sistema para monitorar a disposição dos resultados (2500) é responsabilidade:", ["Do CAE", "De cada gerente", "Do auditor externo", "Do comitê de risco"], 0, "O CAE estabelece e mantém o processo de follow-up."], ["A intensidade/rigor do follow-up deve variar conforme:", ["O risco e a significância do achado", "O tamanho da equipe", "A ordem alfabética", "O humor da gestão"], 0, "Achados de alto risco exigem follow-up mais rigoroso e frequente."], ["Qual Standard trata da aceitação de risco pela gestão?", ["2600", "2500", "2420", "1130"], 0, "2600 — Communicating the Acceptance of Risks."]]</script>
+</section>
+ </main>
+</div>
+
+<button class="fab-top" id="fabtop" title="Topo" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- Flashcard modal -->
+<div class="modal" id="flashModal">
+ <div class="modal-box">
+  <div class="modal-head"><h3 id="flashTitle">Flashcards</h3><button class="x" onclick="closeModal('flashModal')">×</button></div>
+  <div class="modal-body">
+    <div class="flash-meta" id="flashMeta"></div>
+    <div class="flash" id="flashCard" onclick="flipCard()">
+      <div class="flash-inner">
+        <div class="flash-face flash-front" id="flashFront"></div>
+        <div class="flash-face flash-back" id="flashBack"></div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="btn ghost" onclick="prevCard()">← Anterior</button>
+      <button class="btn ghost" onclick="flipCard()">↻ Virar</button>
+      <button class="btn" onclick="nextCard()">Próximo →</button>
+    </div>
+  </div>
+ </div>
+</div>
+
+<!-- Quiz modal -->
+<div class="modal" id="quizModal">
+ <div class="modal-box">
+  <div class="modal-head"><h3 id="quizTitle">Quiz</h3><button class="x" onclick="closeModal('quizModal')">×</button></div>
+  <div class="modal-body" id="quizBody"></div>
+ </div>
+</div>
+
+<script>
+const STORE='cia_p2_progress_v1';
+let state=JSON.parse(localStorage.getItem(STORE)||'{}');
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+
+// ---------- navigation ----------
+const links=[...document.querySelectorAll('.navlink')];
+const resumos=[...document.querySelectorAll('.resumo')];
+function show(n){
+  resumos.forEach(s=>s.hidden = (+s.dataset.num!==n));
+  links.forEach(a=>a.classList.toggle('active',+a.dataset.r===n));
+  state.last=n; save();
+  document.querySelector('nav.side').classList.remove('open');
+  window.scrollTo({top:0});
+  document.getElementById('search').value='';clearHL();
+}
+links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(+a.dataset.r)}));
+
+// ---------- theme ----------
+const tb=document.getElementById('themebtn');
+function applyTheme(t){document.documentElement.dataset.theme=t;tb.textContent=t==='dark'?'☀️':'🌙';state.theme=t;save()}
+tb.onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+// ---------- progress ----------
+function paintProgress(){
+  let done=0;
+  document.querySelectorAll('.done-cb').forEach(cb=>{
+    const r=cb.dataset.r; const v=!!(state.done&&state.done[r]);
+    cb.checked=v; if(v)done++;
+    const chk=document.querySelector('.navcheck[data-r="'+r+'"]'); if(chk)chk.textContent=v?'✓':'';
+  });
+  const pct=Math.round(done/10*100);
+  document.getElementById('overall').textContent=done+' de 10 sessões concluídas';
+  document.getElementById('overallbar').style.width=pct+'%';
+}
+document.querySelectorAll('.done-cb').forEach(cb=>cb.addEventListener('change',()=>{
+  state.done=state.done||{}; state.done[cb.dataset.r]=cb.checked; save(); paintProgress();
+}));
+function resetAll(){if(confirm('Limpar todo o progresso salvo (sessões, quizzes)?')){state={theme:state.theme};save();paintProgress();}}
+
+// ---------- recall mode ----------
+function toggleRecallMode(btn){
+  const sec=btn.closest('.resumo');
+  const cards=sec.querySelectorAll('.card.premissas,.card.mapa');
+  const on=btn.classList.toggle('on');
+  cards.forEach(c=>c.classList.toggle('recall-hide',on));
+  btn.textContent=on?'👁️ Mostrar premissas':'🙈 Modo recall (ocultar premissas)';
+}
+
+// ---------- flashcards ----------
+let fc={cards:[],i:0,flip:false};
+function openFlash(n){
+  const el=document.querySelector('.flashdata[data-r="'+n+'"]');
+  fc.cards=JSON.parse(el.textContent); fc.i=0; fc.flip=false;
+  document.getElementById('flashTitle').textContent='Flashcards — Sessão '+n;
+  renderCard(); openModal('flashModal');
+}
+function renderCard(){
+  const c=fc.cards[fc.i]; if(!c)return;
+  document.getElementById('flashFront').textContent=c.f;
+  document.getElementById('flashBack').innerHTML=c.b;
+  document.getElementById('flashMeta').textContent='Cartão '+(fc.i+1)+' de '+fc.cards.length+' · clique no cartão para virar';
+  document.getElementById('flashCard').classList.remove('flipped'); fc.flip=false;
+}
+function flipCard(){fc.flip=!fc.flip;document.getElementById('flashCard').classList.toggle('flipped',fc.flip)}
+function nextCard(){fc.i=(fc.i+1)%fc.cards.length;renderCard()}
+function prevCard(){fc.i=(fc.i-1+fc.cards.length)%fc.cards.length;renderCard()}
+
+// ---------- quiz ----------
+function openQuiz(n){
+  const data=JSON.parse(document.querySelector('.quizdata[data-r="'+n+'"]').textContent);
+  document.getElementById('quizTitle').textContent='Quiz — Sessão '+n;
+  const body=document.getElementById('quizBody'); body.innerHTML='';
+  let answered=0, correct=0;
+  const scoreEl=document.createElement('div'); scoreEl.className='score'; scoreEl.textContent='0 / '+data.length;
+  data.forEach((q,qi)=>{
+    const wrap=document.createElement('div'); wrap.className='q';
+    const stem=document.createElement('div'); stem.className='stem'; stem.textContent=(qi+1)+'. '+q[0]; wrap.appendChild(stem);
+    const expl=document.createElement('div'); expl.className='expl'; expl.textContent='✔ '+q[3];
+    q[1].forEach((opt,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=opt;
+      b.onclick=()=>{
+        if(wrap.dataset.done)return; wrap.dataset.done='1'; answered++;
+        const right=q[2];
+        wrap.querySelectorAll('.opt').forEach((o,k)=>{o.classList.add('disabled');if(k===right)o.classList.add('correct')});
+        if(oi===right){correct++;} else {b.classList.add('wrong');}
+        expl.classList.add('show');
+        scoreEl.textContent=correct+' / '+data.length+'  ('+Math.round(correct/data.length*100)+'%)';
+        if(answered===data.length){
+          state.quiz=state.quiz||{}; state.quiz[n]=Math.round(correct/data.length*100); save();
+        }
+      };
+      wrap.appendChild(b);
+    });
+    wrap.appendChild(expl); body.appendChild(wrap);
+  });
+  body.appendChild(scoreEl);
+  openModal('quizModal');
+}
+
+// ---------- modal helpers ----------
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+  if(document.getElementById('flashModal').classList.contains('show')){
+    if(e.key==='ArrowRight')nextCard(); if(e.key==='ArrowLeft')prevCard(); if(e.key===' '){e.preventDefault();flipCard();}
+  }
+});
+
+// ---------- search / highlight ----------
+function clearHL(){document.querySelectorAll('mark.hl').forEach(m=>{const t=document.createTextNode(m.textContent);m.replaceWith(t)})}
+document.getElementById('search').addEventListener('input',function(){
+  clearHL(); const term=this.value.trim(); if(term.length<2)return;
+  const sec=resumos.find(s=>!s.hidden); if(!sec)return;
+  const rx=new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  const walk=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,summary')?NodeFilter.FILTER_REJECT:(rx.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT)});
+  const nodes=[];let x;while(x=walk.nextNode())nodes.push(x);
+  let first=null;
+  nodes.forEach(n=>{const span=document.createElement('span');span.innerHTML=n.nodeValue.replace(rx,'<mark class="hl">$1</mark>');if(!first)first=span;n.replaceWith(span);});
+  if(first)first.scrollIntoView({block:'center'});
+});
+
+// ---------- scroll progress + fab ----------
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement; const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('progressbar').style.width=p+'%';
+  document.getElementById('fabtop').style.display=h.scrollTop>400?'block':'none';
+});
+
+// ---------- init ----------
+applyTheme(state.theme||'light');
+paintProgress();
+show(state.last||1);
+</script>
+</body>
+</html>

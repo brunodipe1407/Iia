@@ -2,6 +2,17 @@
 
 Pacote de estudo acelerado de **20 horas** (10 sessões × 2h), método Pareto, construído a partir da análise das **495 questões** do banco `IIA-CIA-PART2.pdf`.
 
+## ⚡ Versão interativa (HTML)
+- **[html/resumos-interativos.html](html/resumos-interativos.html)** — app de estudo **autônomo** (abre offline no navegador, sem internet). Recursos:
+  - 🃏 **Flashcards** (76) gerados das premissas — clique/seta/espaço para virar.
+  - 📝 **Quizzes** (50 questões) por sessão, com correção instantânea, explicação e nota.
+  - 🙈 **Modo recall** — oculta as premissas para você testar a memória.
+  - ▸ **Pegadinhas** e **Quando em dúvida** em seções colapsáveis (revele só após tentar).
+  - ✅ **Progresso salvo** (localStorage): marque sessões concluídas, barra de avanço.
+  - 🌙 Tema claro/escuro · 🔎 busca com destaque · navegação lateral.
+
+> Para usar: baixe a pasta e dê duplo-clique no arquivo `.html` (ou abra no navegador).
+
 ## Índice
 - **[00-PLANO-20H.md](00-PLANO-20H.md)** — plano mestre: cronograma, lógica Pareto, estrutura de cada sessão (1h45 estudo + 15 min revisão), recursos recomendados.
 - **[dicas-forma-de-cobranca.md](dicas-forma-de-cobranca.md)** — como o IIA escreve as questões + **12 regras de decisão "quando em dúvida"** + estratégia de prova.
