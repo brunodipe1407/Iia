@@ -98,6 +98,19 @@ def desenhar_fruta(tela, fruta):
                        (centro[0] + 6, centro[1] - TAMANHO_QUADRADO // 2 + 6), 4)
 
 
+def desenhar_estrela(tela, centro, raio):
+    """Desenha uma estrelinha amarela (funciona em qualquer computador)."""
+    import math
+    pontos = []
+    for i in range(10):
+        angulo = math.pi / 2 + i * math.pi / 5
+        r = raio if i % 2 == 0 else raio * 0.45
+        pontos.append((centro[0] + r * math.cos(angulo),
+                       centro[1] - r * math.sin(angulo)))
+    pygame.draw.polygon(tela, (255, 200, 0), pontos)
+    pygame.draw.polygon(tela, (200, 150, 0), pontos, 2)
+
+
 def escrever(tela, texto, tamanho, posicao, centralizar=True):
     """Escreve um texto com sombra, para ficar fácil de ler."""
     fonte = pygame.font.SysFont("comicsansms,arial", tamanho, bold=True)
@@ -115,7 +128,8 @@ def tela_de_recomeco(tela, estrelas):
     """Mostra uma mensagem amiga e espera a criança apertar uma tecla."""
     desenhar_fundo(tela)
     escrever(tela, "Ops! A cobrinha se mordeu!", 36, (LARGURA // 2, ALTURA // 2 - 60))
-    escrever(tela, f"Você ganhou {estrelas} estrelas! ⭐", 32, (LARGURA // 2, ALTURA // 2))
+    escrever(tela, f"Você ganhou {estrelas} estrelas!", 32, (LARGURA // 2, ALTURA // 2))
+    desenhar_estrela(tela, (LARGURA // 2, ALTURA // 2 - 110), 24)
     escrever(tela, "Aperte qualquer tecla para jogar de novo", 24,
              (LARGURA // 2, ALTURA // 2 + 60))
     pygame.display.flip()
@@ -194,7 +208,8 @@ def jogar():
             desenhar_fundo(tela)
             desenhar_fruta(tela, fruta)
             desenhar_cobra(tela, cobra)
-            escrever(tela, f"⭐ {estrelas}", 32, (12, 8), centralizar=False)
+            desenhar_estrela(tela, (26, 26), 16)
+            escrever(tela, f"{estrelas}", 32, (48, 8), centralizar=False)
             pygame.display.flip()
 
             relogio.tick(velocidade)
